@@ -1,0 +1,23 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Murid - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/murid.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_murid.html" %}{% endblock %}
+{% block body %}
+<div class="wrap hello">
+    <div>
+      <h1>Yuk, main game!</h1>
+      <p>Kamu bisa main sendiri.</p>
+      <a class="play" href="#">Ayo main</a>
+    </div>
+    <div class="ph"><span>Gambar maskot</span></div>
+  </div>
+  <ol class="wrap steps">
+    <li><span class="ph"></span>Duduk nyaman</li>
+    <li><span class="ph"></span>Nyalakan kamera</li>
+    <li><span class="ph"></span>Main</li>
+  </ol>
+  <p class="stop">Boleh berhenti kapan saja.</p>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_js %}<script src="{% static 'binar/murid.js' %}"></script>{% endblock %}

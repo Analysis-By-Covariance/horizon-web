@@ -1,0 +1,36 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Guru - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_app.html" %}{% endblock %}
+{% block body %}
+<section class="hero" id="hero"><div class="wrap">
+  <div class="text">
+    <h1>Kenali kebutuhan murid di kelas Anda.</h1>
+    <p class="lead">Lihat hasil skrining murid dan saran untuk mendampingi mereka di kelas.</p>
+    <div class="actions"><a class="btn" href="#">Lihat hasil skrining</a><a class="btn" href="#">Tambahkan orang tua/murid</a><a class="btn" href="#legal">Lihat aturan legal</a></div>
+  </div>
+  <div class="list">
+    <h2>Daftar Murid</h2>
+    <ul>
+      <li><span class="ph"></span><div><b>Murid 1</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Murid 2</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Murid 3</b><span class="state">Belum skrining</span></div></li>
+      <li><span class="ph"></span><div><b>Murid 4</b><span class="state wait">Menunggu perjanjian</span></div></li>
+      <li><span class="ph"></span><div><b>Murid 5</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+    </ul>
+    <p class="eg">Contoh tampilan</p>
+  </div>
+  <div class="list">
+    <h2>Daftar Orang Tua</h2>
+    <ul>
+      <li><span class="ph"></span><div><b>Orang tua Murid 1</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Orang tua Murid 2</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Orang tua Murid 3</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Orang tua Murid 4</b><span class="state wait">Menunggu perjanjian</span></div></li>
+      <li><span class="ph"></span><div><b>Orang tua Murid 5</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="#">Detail</a></div></li>
+    </ul>
+    <p class="eg">Contoh tampilan</p>
+  </div>
+</div></section>
+{% endblock %}

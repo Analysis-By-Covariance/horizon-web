@@ -1,0 +1,91 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/landing_page.css' %}">{% endblock %}
+{% block body %}
+<section class="hero" id="hero">
+  <div class="text">
+    <h1>Bantu Anak ADHD belajar lebih inklusif</h1>
+    <p class="lead">BINAR membantu orang tua dan guru untuk lebih mengenal kondisi anak ADHD lewat beberapa kegiatan singkat. Membantu anak ADHD mendapatkan pendidikan inklusif.</p>
+    <a class="btn" href="#">Ayo mulai</a>
+    <p class="note">Demo tanpa akun. Hasil skrining bukan diagnosis medis.</p>
+  </div>
+  <div class="ph"><span>▶ Video demo (YouTube)</span></div>
+</section>
+
+<section class="block" id="masalah"><div class="wrap">
+  <div class="intro"><h2>Kenapa pendidikannya belum inklusif?</h2></div>
+  <div class="halves">
+    <div><h3>Guru tidak punya data</h3><p>Guru tidak punya data khusus tentang anak ADHD karena punya banyak murid.</p></div>
+    <div><h3>Orang tua tidak punya data</h3><p>Skrining sering terasa mahal dan harus ke psikolog, sehingga tanda ADHD baru disadari belakangan.</p></div>
+  </div>
+</div></section>
+
+<section class="block facts" id="data"><div class="wrap">
+  <h2>Apa kata penelitian tentang ADHD pada anak</h2>
+  <dl>
+    <div><dt>7,6%</dt><dd>anak usia 3–12 tahun di dunia diperkirakan mengalami ADHD</dd><dd class="src"><a class="link" href="https://doi.org/10.1186/s13052-023-01456-1">Salari et al. (2023)</a></dd></div>
+    <div><dt>8,09%</dt><dd>dari 173 anak usia 6–12 tahun yang diperiksa psikolog di Yogyakarta dan Sleman didiagnosis ADHD</dd><dd class="src"><a class="link" href="https://doi.org/10.12928/jehcp.v1i1.26044">Wimbarti &amp; Kusrohmaniah (2023)</a></dd></div>
+    <div><dt>3,49 tahun</dt><dd>rata-rata jeda dari kekhawatiran awal hingga diagnosis ADHD di Australia</dd><dd class="src"><a class="link" href="https://doi.org/10.1177/00048674231206997">Knott et al. (2024)</a></dd></div>
+  </dl>
+  <p class="foot-note">Bukan hasil riset BINAR.</p>
+</div></section>
+
+<section class="block" id="alur"><div class="wrap">
+  <div class="intro"><h2>Satu alur yang sederhana</h2><p class="muted">Membantu mengenali anak ADHD dengan cara yang sederhana</p></div>
+  <div class="steps">
+    <div class="step">
+      <div class="top"><div class="ph"></div><div><h3>Skrining</h3><div class="who">Modul 1, anak</div></div></div>
+      <p>Anak mengerjakan tugas seperti bermain game di web. Computer vision membantu mendeteksi tanda ADHD dari respons dan gerak anak.</p>
+      <a class="link" href="#">Pelajari</a>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 112 16"><path d="M8 8H102M95 2l7 6-7 6" fill="none" stroke="#1f1f1f" stroke-width="1.5"/></svg></div>
+    <div class="step">
+      <div class="top"><div class="ph"></div><div><h3>Rekomendasi</h3><div class="who">Modul 2, orang tua dan guru</div></div></div>
+      <p>Catatan hasil skrining dan bantuan untuk memilih langkah berikutnya bersama orang tua dan guru.</p>
+      <a class="link" href="#">Pelajari</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="showcase" style="padding-top:0"><div class="wrap">
+  <div class="intro"><h2>Lihat isi BINAR</h2><p class="muted">Pilih fitur untuk melihat contoh tampilannya.</p></div>
+  <div class="show">
+    <div role="tablist" aria-label="Fitur utama">
+      <button role="tab" id="t0" aria-controls="p0" aria-selected="true"><b>Skrining</b><span>Anak menyelesaikan tugas lewat game di web, sementara computer vision membaca gerak dan perhatian lewat kamera. Satu game per layar, dikerjakan anak sendiri.</span></button>
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Rekomendasi</b><span>Lihat ringkasan hasil game, hasil computer vision, dan saran langkah berikutnya.</span></button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>Dashboard</b><span>Riwayat skrining dan rekomendasi terkumpul di satu tempat untuk orang tua dan guru.</span></button>
+    </div>
+    <div role="tabpanel" id="p0" aria-labelledby="t0">
+      <div class="game">
+        <div class="ph area"><span>Area game</span></div>
+        <div class="ph cam"><span>Kamera<br>(computer vision)</span></div>
+        <div class="how"><b>Instruksi game</b><p class="muted">Tekan saat bintang muncul.</p></div>
+      </div>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+      <div class="result"><div class="split"><b>Perhatian</b><span class="muted">5 dari 6 tugas selesai</span></div><div class="bar"><i style="width:83%"></i></div></div>
+      <div class="result"><div class="split"><b>Kontrol impuls</b><span class="muted">3 dari 4 tugas selesai</span></div><div class="bar"><i style="width:75%"></i></div></div>
+      <div class="result"><div class="split"><b>Memori</b><span class="muted">4 dari 5 tugas selesai</span></div><div class="bar"><i style="width:80%"></i></div></div>
+      <div class="result"><div class="split"><b>Gerak tubuh</b><span class="muted">10 dari 12 segmen terbaca</span></div><div class="bar"><i style="width:83%"></i></div></div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <b>Contoh riwayat skrining</b>
+      <div class="ph" style="height:280px"><span>Grafik per aspek</span></div>
+      <div class="split muted"><span>Perhatian</span><span>Kontrol impuls</span><span>Memori</span><span>Gerak tubuh</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-bottom:104px"><div class="wrap qa">
+  <h2>Pertanyaan orang tua dan guru</h2>
+  <div class="faq">
+    <details><summary>Apakah hasil BINAR sama dengan diagnosis ADHD?</summary><p>Tidak. BINAR adalah skrining awal. Diagnosis hanya bisa diberikan oleh psikolog atau dokter.</p></details>
+    <details><summary>Untuk anak usia berapa?</summary><p>Siswa SD kelas 1–6, sekitar usia 6–12 tahun.</p></details>
+    <details><summary>Bagaimana cara skriningnya?</summary><p>Anak mengerjakan sendiri tugas seperti bermain game di web. Computer vision membantu membaca gerak dan perhatian anak lewat kamera.</p></details>
+    <details><summary>Apakah video anak disimpan?</summary><p>Tidak. Video hanya dipakai untuk menghasilkan data skrining, lalu langsung dihapus. Kamera hanya digunakan dengan izin orang tua.</p></details>
+  </div>
+  <a class="link" href="{% url 'faq' %}">Lihat semua pertanyaan</a>
+</div></section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'binar/landing_page.js' %}"></script>{% endblock %}

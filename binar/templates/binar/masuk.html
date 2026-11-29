@@ -1,0 +1,19 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Masuk - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/masuk.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_back.html" %}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Masuk sebagai</h1>
+  <ul class="pick">
+    <li><a href="{% url 'account_login' %}?peran=orang_tua"><span class="ph"></span><h2>Orang tua</h2><p>Lihat hasil skrining anak dan langkah berikutnya.</p><span class="go">Masuk sebagai orang tua</span></a></li>
+    <li><a href="{% url 'account_login' %}?peran=guru"><span class="ph"></span><h2>Guru</h2><p>Lihat hasil skrining murid di kelas.</p><span class="go">Masuk sebagai guru</span></a></li>
+    <li><a href="{% url 'account_login' %}?peran=murid"><span class="ph"></span><h2>Murid</h2><p>Main game singkat di web.</p><span class="go">Masuk sebagai murid</span></a></li>
+  </ul>
+  <div class="accounts">
+    <p><b>Guru</b> belum punya akun? <a class="link" href="{% url 'daftar' %}">Daftar</a></p>
+    <p><b>Orang tua dan murid</b> tidak bisa daftar sendiri. Minta guru untuk menambahkan akun.</p>
+  </div>
+</div>
+{% endblock %}

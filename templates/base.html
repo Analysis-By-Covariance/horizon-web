@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="en">
+<html lang="{% block lang %}en{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,7 @@
 </head>
 {# Every HTMX request carries the CSRF token. #}
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block navbar %}
   <nav>
     <a href="{% url 'home' %}">Horizon</a>
     {% if user.is_authenticated %}
@@ -33,6 +34,7 @@
       <a href="{% url 'account_signup' %}">Sign up</a>
     {% endif %}
   </nav>
+  {% endblock %}
   <div id="messages">
     {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
   </div>

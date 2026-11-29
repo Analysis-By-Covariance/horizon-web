@@ -1,0 +1,13 @@
+nav [aria-current=page] { font-weight:700; }
+.page-head h1 { font-size:48px; }
+.page-head { padding:80px 0; border-bottom:1px solid var(--line); text-align:center; }
+.faq { width:800px; padding:88px 0 104px; }
+.faq section + section { margin-top:72px; }
+.faq h2 { font-size:28px; margin-bottom:28px; text-align:center; }
+details { border-bottom:1px solid var(--line); }
+details:first-child { border-top:2px solid var(--ink); }
+summary { display:flex; justify-content:space-between; gap:24px; padding:22px 0; font-size:17px; font-weight:600; cursor:pointer; list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; font-weight:400; }
+details[open] summary::after { content:"−"; }
+details p { padding:0 48px 24px 0; color:var(--mid); }

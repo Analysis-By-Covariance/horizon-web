@@ -1,0 +1,46 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Cara Kerja - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/cara_kerja.css' %}">{% endblock %}
+{% block body %}
+<section class="page-head" id="judul"><div class="wrap">
+  <h1>Game singkat. Catatan yang jelas.</h1>
+  <p>Anak bermain sendiri, sesuai kecepatannya.</p>
+  <div class="ph"><span>▶ Video demo (YouTube)</span></div>
+</div></section>
+
+<section class="block" id="kegiatan"><div class="wrap">
+  <div class="intro"><h2>Anak mencoba berbagai permainan satu per satu</h2><p class="muted">Anak boleh berhenti atau melewati bagian yang belum bisa dilakukan.</p></div>
+  <div class="games">
+    <div class="game">
+      <div class="screen"><p class="rule">Tekan saat bintang muncul.</p><div class="ph"><span>Bintang</span></div><span class="key">Tekan</span></div>
+      <h3>Perhatian</h3>
+      <p>Anak menekan tombol setiap kali bintang muncul. Game mencatat respons yang tepat dan yang terlewat.</p>
+    </div>
+    <div class="game">
+      <div class="screen"><p class="rule">Jangan tekan saat awan muncul.</p><div class="ph"><span>Awan</span></div><span class="key">Tekan</span></div>
+      <h3>Kontrol impuls</h3>
+      <p>Anak menahan diri saat awan muncul. Game mencatat kapan anak menekan padahal perlu menahan.</p>
+    </div>
+  </div>
+  <p class="more">Masih banyak game seru lainnya!</p>
+  <div class="during"><span>Selama game berjalan</span></div>
+  <div class="camera">
+    <div class="ph"><span>Kamera<br>(computer vision)</span></div>
+    <div><h3>Gerak tubuh</h3><p>Computer vision membaca gerak dan perhatian anak lewat kamera. Kamera hanya digunakan dengan izin orang tua, dan video langsung dihapus setelah menjadi data skrining.</p></div>
+  </div>
+</div></section>
+
+<section class="block notes" id="catatan"><div class="wrap">
+  <div class="intro"><h2>Lihat catatannya</h2><p class="muted">Hasil menampilkan tugas yang selesai, bagian yang belum dinilai, waktu, dan bantuan yang digunakan. Bagian yang dilewati tidak dianggap salah.</p></div>
+  <div class="list">
+    <ul>
+      <li><span class="ph"></span><div><b>Perhatian</b><span class="state">5 dari 6 tugas selesai</span></div><dl class="info"><div><dt>Belum dinilai</dt><dd>1 tugas dilewati</dd></div><div><dt>Waktu</dt><dd>2 menit</dd></div><div><dt>Bantuan</dt><dd>Instruksi diulang 1 kali</dd></div></dl></li>
+      <li><span class="ph"></span><div><b>Kontrol impuls</b><span class="state">3 dari 4 tugas selesai</span></div><dl class="info"><div><dt>Belum dinilai</dt><dd>1 tugas dilewati</dd></div><div><dt>Waktu</dt><dd>2 menit</dd></div><div><dt>Bantuan</dt><dd>Tanpa bantuan</dd></div></dl></li>
+      <li><span class="ph"></span><div><b>Memori</b><span class="state">4 dari 5 tugas selesai</span></div><dl class="info"><div><dt>Belum dinilai</dt><dd>1 tugas dilewati</dd></div><div><dt>Waktu</dt><dd>2 menit</dd></div><div><dt>Bantuan</dt><dd>Tanpa bantuan</dd></div></dl></li>
+      <li><span class="ph"></span><div><b>Gerak tubuh</b><span class="state">10 dari 12 segmen terbaca</span></div><dl class="info"><div><dt>Belum dinilai</dt><dd>2 segmen tidak terbaca</dd></div><div><dt>Waktu</dt><dd>6 menit</dd></div><div><dt>Bantuan</dt><dd>Tanpa bantuan</dd></div></dl></li>
+    </ul>
+    <p class="eg">Contoh catatan. Semua angka hanya contoh.</p>
+  </div>
+</div></section>
+{% endblock %}

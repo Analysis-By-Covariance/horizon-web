@@ -1,0 +1,25 @@
+body { font:16px/1.55 Arial, sans-serif; color:var(--ink); background:#fff; min-width:1200px; min-height:100vh; display:flex; flex-direction:column; }
+.btn { font:inherit; display:block; width:100%; background:var(--ink); border:1px solid var(--ink); color:#fff; padding:16px 36px; font-weight:600; cursor:pointer; }
+.btn:hover { background:#444; }
+.ph { border:1px solid var(--line); flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='0' x2='100%25' y2='100%25' stroke='%23b5b5b5'/%3E%3Cline x1='100%25' y1='0' x2='0' y2='100%25' stroke='%23b5b5b5'/%3E%3C/svg%3E") var(--soft); }
+header .back { justify-self:end; }
+main { flex:1; display:grid; align-content:center; padding:80px 0 88px; }
+main .wrap { width:720px; }
+main h1 { font-size:48px; text-align:center; }
+.lead { margin-top:16px; font-size:18px; color:var(--mid); text-align:center; }
+.notice { margin-top:36px; padding:22px 32px; background:var(--soft); color:var(--mid); text-align:center; text-wrap:balance; }
+.notice b { color:var(--ink); }
+form { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; border:1px solid var(--line); padding:40px; }
+label.field { display:grid; align-content:start; gap:8px; font-size:15px; font-weight:600; }
+label.field input { font:inherit; font-size:16px; font-weight:400; width:100%; height:50px; border:1px solid var(--line); padding:0 16px; background:#fff; color:var(--ink); }
+label.field input:focus { border-color:var(--ink); }
+label.field input::placeholder { color:var(--mid); }
+label.agree { grid-column:1 / -1; display:flex; align-items:center; gap:12px; font-size:15px; color:var(--mid); }
+label.agree input { width:20px; height:20px; flex:none; accent-color:var(--ink); }
+form .btn { grid-column:1 / -1; }
+.have { margin-top:24px; text-align:center; color:var(--mid); }
+.have .link, .agree .link { color:var(--ink); }
+.links h3 { font-size:14px; line-height:1.3; margin-bottom:12px; }
+.wide { grid-column:1 / -1; }
+label.field .errorlist, .agree .errorlist { font-weight:400; }

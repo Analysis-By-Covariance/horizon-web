@@ -1,0 +1,6 @@
+<header>
+  <div class="wrap">
+    <a class="logo" href="{% url 'home' %}"><span class="ph"></span>BINAR</a>
+    <nav aria-label="Navigasi utama"><button class="sound" type="button"><span class="ph"></span>Dengarkan</button><a href="{% url 'faq' %}">FAQ</a><form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="plain" type="submit">Logout</button></form><a class="profile" href="{% url 'profile' %}">Profil</a></nav>
+  </div>
+</header>

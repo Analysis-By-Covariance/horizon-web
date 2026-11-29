@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block lang %}id{% endblock %}
+{% block head_title %}BINAR{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'binar/binar.css' %}">
+  {% block page_css %}{% endblock %}
+{% endblock %}
+{% block navbar %}{% include "binar/partials/header_public.html" %}{% endblock %}
+{% block body %}<div class="wrap page">{% block content %}{% endblock %}</div>{% endblock %}
+{% block extra_body %}
+  {% block footer %}{% include "binar/partials/footer.html" %}{% endblock %}
+  <script src="{% static 'binar/binar.js' %}"></script>
+  {% block page_js %}{% endblock %}
+{% endblock %}

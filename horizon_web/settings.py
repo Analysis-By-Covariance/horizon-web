@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.github",
     # Local
     "accounts",
+    "binar",
 ]
 
 MIDDLEWARE = [
@@ -171,7 +172,7 @@ if not DEBUG:
 
 # Internationalization
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "id"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

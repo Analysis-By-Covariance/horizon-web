@@ -1,0 +1,131 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.permissions import GURU, MURID, ORANG_TUA
+from binar.models import GuruProfile
+
+User = get_user_model()
+PASSWORD = "a-Strong-pass-123"
+ROLE_PAGES = {GURU: "guru", ORANG_TUA: "orang_tua", MURID: "murid"}
+
+
+def make_user(name, group=None):
+    user = User.objects.create_user(name, f"{name}@example.com", PASSWORD)
+    if group:
+        user.groups.add(Group.objects.get_or_create(name=group)[0])
+    return user
+
+
+class PublicPageTests(TestCase):
+    def test_public_pages_open(self):
+        for name in ["home", "cara_kerja", "faq", "masuk", "daftar", "account_login"]:
+            with self.subTest(name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_home_shows_landing(self):
+        self.assertContains(self.client.get(reverse("home")), "Bantu Anak ADHD belajar lebih inklusif")
+
+    def test_login_shows_chosen_role(self):
+        resp = self.client.get(reverse("account_login"), {"peran": "orang_tua"})
+        self.assertContains(resp, "Masuk sebagai orang tua")
+
+    def test_login_ignores_unknown_role(self):
+        resp = self.client.get(reverse("account_login"), {"peran": "<b>x</b>"})
+        self.assertNotContains(resp, "<b>x</b>")
+
+    def test_other_account_pages_open(self):
+        self.assertEqual(self.client.get(reverse("account_reset_password")).status_code, 200)
+
+
+class DaftarTests(TestCase):
+    def data(self, **extra):
+        return {
+            "nama": "Bu Rina", "sekolah": "SD 1", "email": "rina@example.com",
+            "password1": PASSWORD, "setuju": "on", **extra,
+        }
+
+    def test_creates_teacher_and_opens_teacher_page(self):
+        resp = self.client.post(reverse("daftar"), self.data())
+        self.assertRedirects(resp, reverse("guru"))
+        user = User.objects.get(email="rina@example.com")
+        self.assertEqual(user.display_name, "Bu Rina")
+        self.assertTrue(user.username)
+        self.assertTrue(user.groups.filter(name=GURU).exists())
+        self.assertEqual(GuruProfile.objects.get(user=user).sekolah, "SD 1")
+
+    def test_required_fields(self):
+        for field in ["nama", "sekolah", "email", "password1", "setuju"]:
+            with self.subTest(field):
+                data = self.data()
+                data.pop(field)
+                resp = self.client.post(reverse("daftar"), data)
+                self.assertEqual(resp.status_code, 200)
+                self.assertIn(field, resp.context["form"].errors)
+        self.assertFalse(User.objects.exists())
+
+    def test_rejects_duplicate_email(self):
+        make_user("rina")
+        resp = self.client.post(reverse("daftar"), self.data(email="RINA@example.com"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_rejects_short_password(self):
+        resp = self.client.post(reverse("daftar"), self.data(password1="abc123"))
+        self.assertIn("password1", resp.context["form"].errors)
+
+    def test_old_signup_page_goes_to_daftar(self):
+        self.assertRedirects(self.client.get(reverse("account_signup")), reverse("daftar"))
+
+
+class RoleTests(TestCase):
+    def test_login_opens_own_page(self):
+        for group, page in ROLE_PAGES.items():
+            with self.subTest(group):
+                make_user(page, group)
+                resp = self.client.post(reverse("account_login"), {"login": page, "password": PASSWORD})
+                self.assertRedirects(resp, reverse(page))
+                self.client.post(reverse("account_logout"))
+
+    def test_login_without_role_opens_home(self):
+        make_user("bob")
+        resp = self.client.post(reverse("account_login"), {"login": "bob", "password": PASSWORD})
+        self.assertRedirects(resp, reverse("home"))
+
+    def test_each_role_only_opens_its_page(self):
+        for group, own in ROLE_PAGES.items():
+            user = make_user(own, group)
+            self.client.force_login(user)
+            for page in ROLE_PAGES.values():
+                with self.subTest(group=group, page=page):
+                    expected = 200 if page == own else 403
+                    self.assertEqual(self.client.get(reverse(page)).status_code, expected)
+
+    def test_no_role_is_forbidden(self):
+        self.client.force_login(make_user("bob"))
+        for page in ROLE_PAGES.values():
+            self.assertEqual(self.client.get(reverse(page)).status_code, 403)
+
+    def test_anonymous_goes_to_login(self):
+        for page in ROLE_PAGES.values():
+            resp = self.client.get(reverse(page))
+            self.assertRedirects(resp, f"{reverse('account_login')}?next={reverse(page)}")
+
+    def test_superuser_opens_every_page(self):
+        self.client.force_login(User.objects.create_superuser("root", "root@example.com", PASSWORD))
+        for page in ROLE_PAGES.values():
+            self.assertEqual(self.client.get(reverse(page)).status_code, 200)
+
+    def test_masuk_skips_when_logged_in(self):
+        self.client.force_login(make_user("rina", GURU))
+        self.assertRedirects(self.client.get(reverse("masuk")), reverse("guru"))
+
+    def test_logout(self):
+        self.client.force_login(make_user("rina", GURU))
+        self.assertRedirects(self.client.post(reverse("account_logout")), reverse("home"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_profile_opens(self):
+        self.client.force_login(make_user("rina", GURU))
+        self.assertEqual(self.client.get(reverse("profile")).status_code, 200)

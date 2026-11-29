@@ -1,0 +1,22 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Orang Tua - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/orang_tua.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_app.html" %}{% endblock %}
+{% block body %}
+<section class="hero" id="hero"><div class="wrap">
+  <div class="text">
+    <h1>Kenali cara belajar anak dengan aman.</h1>
+    <p class="lead">Anak bermain game singkat, lalu Anda melihat catatan dan analisis hasilnya. Data anak aman dan hanya digunakan untuk skrining, dengan izin Anda.</p>
+    <div class="actions"><a class="btn" href="#legal">Lihat aturan legal</a><a class="btn" href="#">Hubungi guru</a><a class="btn" href="#">Lihat profil guru</a></div>
+  </div>
+  <div class="list">
+    <h2>Anak Anda</h2>
+    <ul>
+      <li><span class="ph"></span><div><b>Anak 1</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="#">Mulai skrining</a><a class="link" href="#">Detail</a></div></li>
+      <li><span class="ph"></span><div><b>Anak 2</b><span class="state">Belum skrining</span></div><div class="do"><a class="link" href="#">Mulai skrining</a><a class="link" href="#">Detail</a></div></li>
+    </ul>
+    <p class="eg">Contoh tampilan</p>
+  </div>
+</div></section>
+{% endblock %}
