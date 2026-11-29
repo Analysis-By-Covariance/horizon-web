@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>BINAR - Wireframe FAQ (Web)</title>
+<style>
+  :root { --ink:#1f1f1f; --mid:#5f5f5f; --line:#b5b5b5; --soft:#f0f0f0; --fill:#e4e4e4; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:16px/1.55 Arial, sans-serif; color:var(--ink); background:#fff; min-width:1200px; }
+  a { color:inherit; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  ul { list-style:none; padding:0; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .wrap { width:1120px; margin:0 auto; }
+  h1, h2, h3 { text-wrap:balance; }
+  h1 { font-size:54px; line-height:1.12; letter-spacing:-.02em; }
+  h2 { font-size:34px; line-height:1.2; letter-spacing:-.01em; }
+  h3 { font-size:22px; line-height:1.3; }
+  .ph { border:1px solid var(--line); display:flex; align-items:center; justify-content:center; flex:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='0' x2='100%25' y2='100%25' stroke='%23b5b5b5'/%3E%3Cline x1='100%25' y1='0' x2='0' y2='100%25' stroke='%23b5b5b5'/%3E%3C/svg%3E") var(--soft); }
+
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; height:72px; font-size:15px; }
+  .logo { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; }
+  .logo .ph { width:28px; height:28px; }
+  nav { display:flex; gap:40px; }
+  .account { display:flex; justify-content:flex-end; align-items:baseline; gap:24px; }
+  .account .reg { border-bottom:2px solid var(--ink); font-weight:600; padding-bottom:2px; margin-bottom:-4px; }
+  nav [aria-current=page] { font-weight:700; }
+
+  .page-head h1 { font-size:48px; }
+  .page-head { padding:80px 0; border-bottom:1px solid var(--line); text-align:center; }
+
+  .faq { width:800px; padding:88px 0 104px; }
+  .faq section + section { margin-top:72px; }
+  .faq h2 { font-size:28px; margin-bottom:28px; text-align:center; }
+  details { border-bottom:1px solid var(--line); }
+  details:first-child { border-top:2px solid var(--ink); }
+  summary { display:flex; justify-content:space-between; gap:24px; padding:22px 0; font-size:17px; font-weight:600; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; font-weight:400; }
+  details[open] summary::after { content:"−"; }
+  details p { padding:0 48px 24px 0; color:var(--mid); }
+
+  footer { background:var(--soft); font-size:14px; }
+  .links { display:grid; grid-template-columns:1fr repeat(4, auto); gap:64px; padding:56px 0 48px; }
+  .links p { color:var(--mid); max-width:340px; margin-top:16px; }
+  .links h3 { font-size:14px; margin-bottom:12px; }
+  .links li { margin-top:8px; color:var(--mid); }
+  .legal { display:flex; justify-content:space-between; gap:48px; border-top:1px solid var(--line); padding:24px 0 32px; font-size:13px; color:var(--mid); }
+  .legal p:last-child { white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="landing_page.html"><span class="ph"></span>BINAR</a>
+    <nav aria-label="Navigasi utama"><a href="cara_kerja.html">Cara Kerja</a><a href="faq.html" aria-current="page">FAQ</a><a href="#kontak">Kontak</a></nav>
+    <div class="account"><a href="masuk.html">Masuk</a><a class="reg" href="daftar.html">Daftar</a></div>
+  </div>
+</header>
+
+<main>
+<section class="page-head"><div class="wrap"><h1>Pertanyaan yang sering diajukan</h1></div></section>
+
+<div class="wrap faq">
+  <section>
+    <h2>Skrining</h2>
+    <div>
+      <details><summary>Apakah hasil BINAR sama dengan diagnosis ADHD?</summary><p>Tidak. BINAR adalah skrining awal. Diagnosis hanya bisa diberikan oleh psikolog atau dokter.</p></details>
+      <details><summary>Untuk anak usia berapa?</summary><p>Siswa SD kelas 1–6, sekitar usia 6–12 tahun.</p></details>
+      <details><summary>Bagaimana cara skriningnya?</summary><p>Anak mengerjakan sendiri tugas seperti bermain game di web. Computer vision membantu membaca gerak dan perhatian anak lewat kamera.</p></details>
+      <details><summary>Apakah anak perlu didampingi?</summary><p>Tidak perlu. Anak bermain sendiri, sesuai kecepatannya.</p></details>
+      <details><summary>Bagaimana kalau anak lelah atau tidak mau lanjut?</summary><p>Anak boleh berhenti atau melewati bagian yang belum bisa dilakukan. Bagian yang dilewati tidak dianggap salah.</p></details>
+      <details><summary>Perangkat apa yang dibutuhkan?</summary><p>Laptop atau komputer dengan kamera. Pastikan wajah dan badan anak terlihat di layar, di ruang yang terang dan tenang.</p></details>
+    </div>
+  </section>
+  <section>
+    <h2>Data dan izin</h2>
+    <div>
+      <details><summary>Apakah video anak disimpan?</summary><p>Tidak. Video hanya dipakai untuk menghasilkan data skrining, lalu langsung dihapus. Kamera hanya digunakan dengan izin orang tua.</p></details>
+      <details><summary>Siapa yang bisa melihat hasil anak?</summary><p>Orang tua dan guru, sesuai perjanjian di awal.</p></details>
+      <details><summary>Kenapa anak saya belum muncul di halaman orang tua?</summary><p>Anak hanya muncul setelah perjanjian disetujui semua.</p></details>
+    </div>
+  </section>
+  <section>
+    <h2>Akun</h2>
+    <div>
+      <details><summary>Siapa yang bisa daftar?</summary><p>Hanya guru. Orang tua dan murid tidak bisa daftar sendiri.</p></details>
+      <details><summary>Bagaimana orang tua dan murid mendapat akun?</summary><p>Minta guru untuk menambahkan akun. Setelah ditambahkan, orang tua dan murid bisa masuk.</p></details>
+      <details><summary>Bisa untuk lebih dari satu anak?</summary><p>Bisa. Satu akun orang tua dapat memiliki beberapa anak.</p></details>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <div class="links">
+    <div><a class="logo" href="landing_page.html"><span class="ph"></span>BINAR</a><p>Skrining dan rekomendasi untuk anak ADHD usia SD di Indonesia, dalam satu tempat.</p></div>
+    <div><h3>BINAR</h3><ul><li><a href="cara_kerja.html">Cara Kerja</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    <div><h3>Mulai</h3><ul><li><a href="#">Ayo mulai</a></li><li><a href="masuk.html">Masuk</a></li><li><a href="daftar.html">Daftar guru</a></li></ul></div>
+    <div id="legal"><h3>Legal</h3><ul><li><a href="#">Disclaimer medis</a></li><li><a href="#">Kebijakan privasi</a></li><li><a href="#">Syarat &amp; ketentuan</a></li></ul></div>
+    <div id="kontak"><h3>Kontak</h3><ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">YouTube</a></li><li><a href="#">Facebook</a></li></ul></div>
+  </div>
+  <div class="legal"><p>BINAR bukan alat diagnosis. Bawa hasil skrining ke psikolog atau dokter anak tumbuh kembang untuk didiskusikan.</p><p>© 2026 BINAR Team</p></div>
+</div></footer>
+
+<script>
+  document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

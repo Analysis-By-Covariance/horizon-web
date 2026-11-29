@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>BINAR - Wireframe Landing Page (Web)</title>
+<style>
+  :root { --ink:#1f1f1f; --mid:#5f5f5f; --line:#b5b5b5; --soft:#f0f0f0; --fill:#e4e4e4; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:16px/1.55 Arial, sans-serif; color:var(--ink); background:#fff; min-width:1200px; }
+  a { color:inherit; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  ul { list-style:none; padding:0; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .wrap { width:1120px; margin:0 auto; }
+  h1, h2, h3 { text-wrap:balance; }
+  h1 { font-size:54px; line-height:1.12; letter-spacing:-.02em; }
+  h2 { font-size:34px; line-height:1.2; letter-spacing:-.01em; }
+  h3 { font-size:22px; line-height:1.3; }
+  .muted { color:var(--mid); }
+  .link { font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .btn { display:inline-block; background:var(--ink); border:1px solid var(--ink); color:#fff; padding:16px 36px; font-weight:600; white-space:nowrap; }
+  .btn:hover { text-decoration:none; background:#444; }
+  .ph { border:1px solid var(--line); display:flex; align-items:center; justify-content:center; flex:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='0' x2='100%25' y2='100%25' stroke='%23b5b5b5'/%3E%3Cline x1='100%25' y1='0' x2='0' y2='100%25' stroke='%23b5b5b5'/%3E%3C/svg%3E") var(--soft); }
+  .ph span { background:#fff; border:1px solid var(--line); padding:4px 10px; font-size:12px; color:var(--mid); text-align:center; }
+
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; height:72px; font-size:15px; }
+  .logo { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; }
+  .logo .ph { width:28px; height:28px; }
+  nav { display:flex; gap:40px; }
+  .account { display:flex; justify-content:flex-end; align-items:baseline; gap:24px; }
+  .account .reg { border-bottom:2px solid var(--ink); font-weight:600; padding-bottom:2px; margin-bottom:-4px; }
+
+  .hero { display:grid; grid-template-columns:1fr 440px 680px 1fr; align-items:center; border-bottom:1px solid var(--line); }
+  .hero .text { grid-column:2; padding:72px 56px 72px 0; }
+  .hero p.lead { margin:20px 0 32px; color:var(--mid); font-size:17px; }
+  .hero .note { margin-top:20px; font-size:13px; color:var(--mid); }
+  .hero .ph { grid-column:3 / -1; align-self:stretch; min-height:540px; border-width:0 0 0 1px; }
+
+  section.block { padding:104px 0; }
+  .intro { max-width:720px; margin:0 auto 48px; text-align:center; }
+  .intro p { margin-top:12px; font-size:17px; text-wrap:balance; }
+
+  .halves { display:grid; grid-template-columns:1fr 1fr; text-align:center; border-top:2px solid var(--ink); border-bottom:1px solid var(--line); }
+  .halves > div { padding:40px 56px 44px; }
+  .halves > div + div { border-left:1px solid var(--line); }
+  .halves p { max-width:400px; margin:10px auto 0; color:var(--mid); text-wrap:balance; }
+
+  .facts { background:var(--soft); text-align:center; }
+  .facts h2 { margin-bottom:48px; }
+  .facts dl { display:grid; grid-template-columns:repeat(3, 1fr); border-top:2px solid var(--ink); border-bottom:1px solid var(--line); }
+  .facts dl > div { display:flex; flex-direction:column; align-items:center; padding:40px 32px 36px; }
+  .facts dl > div + div { border-left:1px solid var(--line); }
+  .facts dt { font-size:48px; line-height:1.1; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+  .facts dd { margin-top:14px; text-wrap:balance; }
+  .facts dd.src { margin-top:auto; padding-top:20px; font-size:14px; color:var(--mid); }
+  .facts .foot-note { margin-top:20px; font-size:13px; color:var(--mid); }
+
+  .steps { display:grid; grid-template-columns:1fr 112px 1fr; }
+  .step { border:1px solid var(--line); padding:40px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .step .top { display:flex; flex-direction:column; align-items:center; gap:16px; margin-bottom:16px; }
+  .step .top .ph { width:56px; height:56px; }
+  .step .who { margin-top:2px; font-size:14px; color:var(--mid); }
+  .step p { max-width:400px; color:var(--mid); margin-bottom:24px; text-wrap:balance; }
+  .step .link { margin-top:auto; }
+  .arrow { display:flex; align-items:center; }
+  .arrow svg { width:100%; height:16px; display:block; }
+
+  .show { border:1px solid var(--line); }
+  .show [role=tablist] { display:grid; grid-template-columns:repeat(3, 1fr); border-bottom:1px solid var(--line); }
+  .show [role=tab] { font:inherit; display:flex; flex-direction:column; align-items:center; text-align:center; color:var(--ink); background:#fff; border:0; border-top:4px solid transparent; padding:24px 32px 28px; cursor:pointer; }
+  .show [role=tab] + [role=tab] { border-left:1px solid var(--line); }
+  .show [role=tab]:hover { background:#fafafa; }
+  .show [role=tab][aria-selected=true] { background:var(--soft); border-top-color:var(--ink); }
+  .show [role=tab] b { font-size:18px; margin-bottom:4px; }
+  .show [role=tab] span { font-size:14px; color:var(--mid); text-wrap:balance; }
+  .show [role=tabpanel] { padding:48px 32px; min-height:460px; display:grid; grid-template-columns:minmax(0, 800px); justify-content:center; align-content:center; gap:20px; text-align:center; }
+  .show [role=tabpanel][hidden] { display:none; }
+  .game { display:grid; grid-template-columns:1fr 200px; grid-template-rows:162px 1fr; gap:16px; }
+  .game .area { grid-row:1 / 3; min-height:340px; }
+  .game .cam { height:162px; }
+  .game .how { border:1px solid var(--line); padding:16px; font-size:14px; align-content:center; }
+  .result { border-bottom:1px solid var(--line); padding-bottom:20px; }
+  .result:last-of-type { border-bottom:0; }
+  .split { display:flex; justify-content:space-between; gap:16px; font-size:15px; }
+  .bar { height:10px; background:var(--fill); margin-top:12px; }
+  .bar i { display:block; height:100%; background:var(--mid); }
+
+  .qa { text-align:center; }
+  .qa .link { display:inline-block; margin-top:36px; }
+  .faq { width:800px; margin:48px auto 0; text-align:left; }
+  details { border-bottom:1px solid var(--line); }
+  details:first-child { border-top:2px solid var(--ink); }
+  summary { display:flex; justify-content:space-between; gap:24px; padding:22px 0; font-size:17px; font-weight:600; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; font-weight:400; }
+  details[open] summary::after { content:"−"; }
+  details p { padding:0 48px 24px 0; color:var(--mid); }
+
+  footer { background:var(--soft); font-size:14px; }
+  .links { display:grid; grid-template-columns:1fr repeat(4, auto); gap:64px; padding:56px 0 48px; }
+  .links p { color:var(--mid); max-width:340px; margin-top:16px; }
+  .links h3 { font-size:14px; margin-bottom:12px; }
+  .links li { margin-top:8px; color:var(--mid); }
+  .legal { display:flex; justify-content:space-between; gap:48px; border-top:1px solid var(--line); padding:24px 0 32px; font-size:13px; color:var(--mid); }
+  .legal p:last-child { white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="landing_page.html"><span class="ph"></span>BINAR</a>
+    <nav aria-label="Navigasi utama"><a href="cara_kerja.html">Cara Kerja</a><a href="faq.html">FAQ</a><a href="#kontak">Kontak</a></nav>
+    <div class="account"><a href="masuk.html">Masuk</a><a class="reg" href="daftar.html">Daftar</a></div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div class="text">
+    <h1>Bantu Anak ADHD belajar lebih inklusif</h1>
+    <p class="lead">BINAR membantu orang tua dan guru untuk lebih mengenal kondisi anak ADHD lewat beberapa kegiatan singkat. Membantu anak ADHD mendapatkan pendidikan inklusif.</p>
+    <a class="btn" href="#">Ayo mulai</a>
+    <p class="note">Demo tanpa akun. Hasil skrining bukan diagnosis medis.</p>
+  </div>
+  <div class="ph"><span>▶ Video demo (YouTube)</span></div>
+</section>
+
+<section class="block" id="masalah"><div class="wrap">
+  <div class="intro"><h2>Kenapa pendidikannya belum inklusif?</h2></div>
+  <div class="halves">
+    <div><h3>Guru tidak punya data</h3><p>Guru tidak punya data khusus tentang anak ADHD karena punya banyak murid.</p></div>
+    <div><h3>Orang tua tidak punya data</h3><p>Skrining sering terasa mahal dan harus ke psikolog, sehingga tanda ADHD baru disadari belakangan.</p></div>
+  </div>
+</div></section>
+
+<section class="block facts" id="data"><div class="wrap">
+  <h2>Apa kata penelitian tentang ADHD pada anak</h2>
+  <dl>
+    <div><dt>7,6%</dt><dd>anak usia 3–12 tahun di dunia diperkirakan mengalami ADHD</dd><dd class="src"><a class="link" href="https://doi.org/10.1186/s13052-023-01456-1">Salari et al. (2023)</a></dd></div>
+    <div><dt>8,09%</dt><dd>dari 173 anak usia 6–12 tahun yang diperiksa psikolog di Yogyakarta dan Sleman didiagnosis ADHD</dd><dd class="src"><a class="link" href="https://doi.org/10.12928/jehcp.v1i1.26044">Wimbarti &amp; Kusrohmaniah (2023)</a></dd></div>
+    <div><dt>3,49 tahun</dt><dd>rata-rata jeda dari kekhawatiran awal hingga diagnosis ADHD di Australia</dd><dd class="src"><a class="link" href="https://doi.org/10.1177/00048674231206997">Knott et al. (2024)</a></dd></div>
+  </dl>
+  <p class="foot-note">Bukan hasil riset BINAR.</p>
+</div></section>
+
+<section class="block" id="alur"><div class="wrap">
+  <div class="intro"><h2>Satu alur yang sederhana</h2><p class="muted">Membantu mengenali anak ADHD dengan cara yang sederhana</p></div>
+  <div class="steps">
+    <div class="step">
+      <div class="top"><div class="ph"></div><div><h3>Skrining</h3><div class="who">Modul 1, anak</div></div></div>
+      <p>Anak mengerjakan tugas seperti bermain game di web. Computer vision membantu mendeteksi tanda ADHD dari respons dan gerak anak.</p>
+      <a class="link" href="#">Pelajari</a>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 112 16"><path d="M8 8H102M95 2l7 6-7 6" fill="none" stroke="#1f1f1f" stroke-width="1.5"/></svg></div>
+    <div class="step">
+      <div class="top"><div class="ph"></div><div><h3>Rekomendasi</h3><div class="who">Modul 2, orang tua dan guru</div></div></div>
+      <p>Catatan hasil skrining dan bantuan untuk memilih langkah berikutnya bersama orang tua dan guru.</p>
+      <a class="link" href="#">Pelajari</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="showcase" style="padding-top:0"><div class="wrap">
+  <div class="intro"><h2>Lihat isi BINAR</h2><p class="muted">Pilih fitur untuk melihat contoh tampilannya.</p></div>
+  <div class="show">
+    <div role="tablist" aria-label="Fitur utama">
+      <button role="tab" id="t0" aria-controls="p0" aria-selected="true"><b>Skrining</b><span>Anak menyelesaikan tugas lewat game di web, sementara computer vision membaca gerak dan perhatian lewat kamera. Satu game per layar, dikerjakan anak sendiri.</span></button>
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Rekomendasi</b><span>Lihat ringkasan hasil game, hasil computer vision, dan saran langkah berikutnya.</span></button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>Dashboard</b><span>Riwayat skrining dan rekomendasi terkumpul di satu tempat untuk orang tua dan guru.</span></button>
+    </div>
+    <div role="tabpanel" id="p0" aria-labelledby="t0">
+      <div class="game">
+        <div class="ph area"><span>Area game</span></div>
+        <div class="ph cam"><span>Kamera<br>(computer vision)</span></div>
+        <div class="how"><b>Instruksi game</b><p class="muted">Tekan saat bintang muncul.</p></div>
+      </div>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+      <div class="result"><div class="split"><b>Perhatian</b><span class="muted">5 dari 6 tugas selesai</span></div><div class="bar"><i style="width:83%"></i></div></div>
+      <div class="result"><div class="split"><b>Kontrol impuls</b><span class="muted">3 dari 4 tugas selesai</span></div><div class="bar"><i style="width:75%"></i></div></div>
+      <div class="result"><div class="split"><b>Memori</b><span class="muted">4 dari 5 tugas selesai</span></div><div class="bar"><i style="width:80%"></i></div></div>
+      <div class="result"><div class="split"><b>Gerak tubuh</b><span class="muted">10 dari 12 segmen terbaca</span></div><div class="bar"><i style="width:83%"></i></div></div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <b>Contoh riwayat skrining</b>
+      <div class="ph" style="height:280px"><span>Grafik per aspek</span></div>
+      <div class="split muted"><span>Perhatian</span><span>Kontrol impuls</span><span>Memori</span><span>Gerak tubuh</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-bottom:104px"><div class="wrap qa">
+  <h2>Pertanyaan orang tua dan guru</h2>
+  <div class="faq">
+    <details><summary>Apakah hasil BINAR sama dengan diagnosis ADHD?</summary><p>Tidak. BINAR adalah skrining awal. Diagnosis hanya bisa diberikan oleh psikolog atau dokter.</p></details>
+    <details><summary>Untuk anak usia berapa?</summary><p>Siswa SD kelas 1–6, sekitar usia 6–12 tahun.</p></details>
+    <details><summary>Bagaimana cara skriningnya?</summary><p>Anak mengerjakan sendiri tugas seperti bermain game di web. Computer vision membantu membaca gerak dan perhatian anak lewat kamera.</p></details>
+    <details><summary>Apakah video anak disimpan?</summary><p>Tidak. Video hanya dipakai untuk menghasilkan data skrining, lalu langsung dihapus. Kamera hanya digunakan dengan izin orang tua.</p></details>
+  </div>
+  <a class="link" href="faq.html">Lihat semua pertanyaan</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="links">
+    <div><a class="logo" href="landing_page.html"><span class="ph"></span>BINAR</a><p>Skrining dan rekomendasi untuk anak ADHD usia SD di Indonesia, dalam satu tempat.</p></div>
+    <div><h3>BINAR</h3><ul><li><a href="cara_kerja.html">Cara Kerja</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    <div><h3>Mulai</h3><ul><li><a href="#">Ayo mulai</a></li><li><a href="masuk.html">Masuk</a></li><li><a href="daftar.html">Daftar guru</a></li></ul></div>
+    <div id="legal"><h3>Legal</h3><ul><li><a href="#">Disclaimer medis</a></li><li><a href="#">Kebijakan privasi</a></li><li><a href="#">Syarat &amp; ketentuan</a></li></ul></div>
+    <div id="kontak"><h3>Kontak</h3><ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">YouTube</a></li><li><a href="#">Facebook</a></li></ul></div>
+  </div>
+  <div class="legal"><p>BINAR bukan alat diagnosis. Bawa hasil skrining ke psikolog atau dokter anak tumbuh kembang untuk didiskusikan.</p><p>© 2026 BINAR Team</p></div>
+</div></footer>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const pick = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => pick(tab));
+    tab.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      pick(next);
+      next.focus();
+    });
+  });
+  document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>
