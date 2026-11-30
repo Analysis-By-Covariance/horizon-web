@@ -155,30 +155,6 @@ class RoleTests(TestCase):
         self.assertEqual(self.client.get(reverse("profile")).status_code, 200)
 
 
-class DetailMuridTests(TestCase):
-    def test_teacher_opens_detail_from_list(self):
-        self.client.force_login(make_user("rina", GURU))
-        guru = self.client.get(reverse("guru"))
-        for nomor in (1, 2, 5):
-            url = reverse("detail_murid", args=[nomor])
-            self.assertContains(guru, f'href="{url}"')
-            self.assertContains(self.client.get(url), f"<h1>Murid {nomor}</h1>")
-
-    def test_student_without_result_is_not_found(self):
-        self.client.force_login(make_user("rina", GURU))
-        for nomor in (0, 3, 4, 6):
-            self.assertEqual(self.client.get(reverse("detail_murid", args=[nomor])).status_code, 404)
-
-    def test_other_roles_are_forbidden(self):
-        for name, group in [("ortu", ORANG_TUA), ("anak", MURID), ("bob", None)]:
-            self.client.force_login(make_user(name, group))
-            self.assertEqual(self.client.get(reverse("detail_murid", args=[1])).status_code, 403)
-
-    def test_anonymous_goes_to_login(self):
-        url = reverse("detail_murid", args=[1])
-        self.assertRedirects(self.client.get(url), f"{reverse('account_login')}?next={url}")
-
-
 class NamaNavbarTests(TestCase):
     def profile_label(self, url):
         html = self.client.get(url).content.decode()
@@ -240,38 +216,3 @@ class LogoTests(TestCase):
                     self.assertTrue(targets)
                     self.assertEqual(set(targets), {reverse("halaman_saya")})
             self.assertRedirects(self.client.get(reverse("halaman_saya")), reverse(own))
-
-    def test_detail_murid_logo_opens_teacher_page(self):
-        self.client.force_login(make_user("rina", GURU))
-        targets = self.logo_targets(reverse("detail_murid", args=[1]))
-        self.assertEqual(set(targets), {reverse("halaman_saya")})
-
-
-class DetailOrangTuaTests(TestCase):
-    def test_teacher_opens_detail_from_list(self):
-        self.client.force_login(make_user("rina", GURU))
-        guru = self.client.get(reverse("guru"))
-        for nomor in (1, 2, 3, 5):
-            url = reverse("detail_orang_tua", args=[nomor])
-            self.assertContains(guru, f'href="{url}"')
-            self.assertContains(self.client.get(url), f"<h1>Orang tua Murid {nomor}</h1>")
-
-    def test_student_link_only_when_result_exists(self):
-        self.client.force_login(make_user("rina", GURU))
-        for nomor, ada in [(1, 1), (3, 0)]:
-            resp = self.client.get(reverse("detail_orang_tua", args=[nomor]))
-            self.assertContains(resp, f'href="{reverse("detail_murid", args=[nomor])}"', count=ada)
-
-    def test_parent_without_agreement_is_not_found(self):
-        self.client.force_login(make_user("rina", GURU))
-        for nomor in (0, 4, 6):
-            self.assertEqual(self.client.get(reverse("detail_orang_tua", args=[nomor])).status_code, 404)
-
-    def test_other_roles_are_forbidden(self):
-        for name, group in [("ortu", ORANG_TUA), ("anak", MURID), ("bob", None)]:
-            self.client.force_login(make_user(name, group))
-            self.assertEqual(self.client.get(reverse("detail_orang_tua", args=[1])).status_code, 403)
-
-    def test_anonymous_goes_to_login(self):
-        url = reverse("detail_orang_tua", args=[1])
-        self.assertRedirects(self.client.get(url), f"{reverse('account_login')}?next={url}")

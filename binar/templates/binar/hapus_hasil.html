@@ -1,0 +1,14 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Hapus hasil - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_detail.html" with kembali='orang_tua' %}{% endblock %}
+{% block body %}
+
+<div class="wrap">
+  <h1>Hapus semua hasil?</h1>
+  <p class="lead">Semua hasil skrining {{ murid.nama }} akan dihapus dan tidak bisa dikembalikan.</p>
+  <form class="social" method="post">{% csrf_token %}<button class="btn" type="submit">Ya, hapus semua hasil</button></form>
+  <p class="have"><a class="link" href="{% url 'perjanjian' murid.pk %}">Batal</a></p>
+</div>
+{% endblock %}

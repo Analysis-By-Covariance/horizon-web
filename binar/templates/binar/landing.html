@@ -7,7 +7,7 @@
   <div class="text">
     <h1>Bantu Anak ADHD belajar lebih inklusif</h1>
     <p class="lead">BINAR membantu orang tua dan guru untuk lebih mengenal kondisi anak ADHD lewat beberapa kegiatan singkat. Membantu anak ADHD mendapatkan pendidikan inklusif.</p>
-    <a class="btn" href="#">Ayo mulai</a>
+    <a class="btn" href="{% url 'demo' %}">Ayo mulai</a>
     <p class="note">Demo tanpa akun. Hasil skrining bukan diagnosis medis.</p>
   </div>
   <div class="demo"><img src="{% static 'binar/video-demo.webp' %}" alt="Bima, 8 tahun, menoleh ke jendela saat duduk di kelas bersama temannya" width="1920" height="1080"></div>
@@ -36,14 +36,14 @@
   <div class="steps">
     <div class="step">
       <div class="top"><div class="ph"></div><div><h3>Skrining</h3><div class="who">Modul 1, anak</div></div></div>
-      <p>Anak mengerjakan tugas seperti bermain game di web. Computer vision membantu mendeteksi tanda ADHD dari respons dan gerak anak.</p>
-      <a class="link" href="#">Pelajari</a>
+      <p>Anak mengerjakan tugas seperti bermain game di web. Computer vision membantu membaca gerak anak, dengan izin orang tua.</p>
+      <a class="link" href="{% url 'cara_kerja' %}#kegiatan">Pelajari</a>
     </div>
     <div class="arrow" aria-hidden="true"><svg viewBox="0 0 112 16"><path d="M8 8H102M95 2l7 6-7 6" fill="none" stroke="#1f1f1f" stroke-width="1.5"/></svg></div>
     <div class="step">
       <div class="top"><div class="ph"></div><div><h3>Rekomendasi</h3><div class="who">Modul 2, orang tua dan guru</div></div></div>
       <p>Catatan hasil skrining dan bantuan untuk memilih langkah berikutnya bersama orang tua dan guru.</p>
-      <a class="link" href="#">Pelajari</a>
+      <a class="link" href="{% url 'cara_kerja' %}#catatan">Pelajari</a>
     </div>
   </div>
 </div></section>
@@ -83,7 +83,7 @@
     <details><summary>Apakah hasil BINAR sama dengan diagnosis ADHD?</summary><p>Tidak. BINAR adalah skrining awal. Diagnosis hanya bisa diberikan oleh psikolog atau dokter.</p></details>
     <details><summary>Untuk anak usia berapa?</summary><p>Siswa SD kelas 1–6, sekitar usia 6–12 tahun.</p></details>
     <details><summary>Bagaimana cara skriningnya?</summary><p>Anak mengerjakan sendiri tugas seperti bermain game di web. Computer vision membantu membaca gerak dan perhatian anak lewat kamera.</p></details>
-    <details><summary>Apakah video anak disimpan?</summary><p>Tidak. Video hanya dipakai untuk menghasilkan data skrining, lalu langsung dihapus. Kamera hanya digunakan dengan izin orang tua.</p></details>
+    <details><summary>Apakah video anak disimpan?</summary><p>Tidak. Video diolah di perangkat anak, tidak dikirim, dan langsung dihapus. Yang disimpan hanya data skrining. Kamera hanya digunakan dengan izin orang tua.</p></details>
   </div>
   <a class="link" href="{% url 'faq' %}">Lihat semua pertanyaan</a>
 </div></section>

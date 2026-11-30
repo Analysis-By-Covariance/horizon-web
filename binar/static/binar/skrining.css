@@ -1,0 +1,28 @@
+body { min-height:100vh; display:flex; flex-direction:column; }
+main { flex:1; display:grid; }
+#skrining { width:960px; margin:0 auto; padding:32px 0 48px; display:flex; flex-direction:column; position:relative; }
+.atas { display:flex; align-items:center; gap:16px; min-height:44px; }
+.langkah { font-weight:600; margin-right:auto; }
+.atas button { font:inherit; font-size:15px; font-weight:600; background:#fff; color:var(--ink); border:1px solid var(--ink); padding:9px 18px; cursor:pointer; }
+.atas button:hover { background:var(--soft); }
+.layar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:24px; min-height:520px; }
+.layar h1 { font-size:56px; outline:none; }
+.layar p { max-width:640px; font-size:22px; color:var(--mid); text-wrap:balance; }
+.layar .petunjuk { min-height:34px; color:var(--ink); font-weight:600; }
+.layar .btn { font:inherit; font-size:20px; font-weight:600; cursor:pointer; min-width:240px; text-align:center; }
+.btn.outline { background:#fff; color:var(--ink); }
+.btn.outline:hover { background:var(--soft); }
+.pilihan { display:flex; gap:16px; }
+.bentuk { width:200px; height:200px; fill:var(--ink); }
+.papan { width:480px; height:280px; border:1px solid var(--line); display:grid; place-items:center; }
+.tekan { font:inherit; font-size:28px; font-weight:700; width:480px; padding:28px; background:var(--ink); color:#fff; border:1px solid var(--ink); cursor:pointer; touch-action:none; user-select:none; }
+.tekan.aktif { background:#666; }
+.maju { width:480px; height:6px; background:var(--fill); }
+.maju i { display:block; height:100%; width:0; background:var(--ink); }
+.petak { display:grid; grid-template-columns:repeat(3, 120px); gap:16px; }
+.petak button { width:120px; height:120px; border:1px solid var(--ink); background:#fff; cursor:pointer; }
+.petak button:disabled { cursor:default; }
+.petak .nyala { background:var(--ink); }
+.petak .pilih { background:var(--line); }
+video { position:absolute; right:0; bottom:48px; width:160px; border:1px solid var(--line); transform:scaleX(-1); }
+[hidden] { display:none !important; }

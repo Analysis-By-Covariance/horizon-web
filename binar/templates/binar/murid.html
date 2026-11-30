@@ -8,13 +8,13 @@
     <div>
       <h1>Yuk, main game!</h1>
       <p>Kamu bisa main sendiri.</p>
-      <a class="play" href="#">Ayo main</a>
+      {% if murid.disetujui %}<a class="play" href="{% url 'skrining' murid.pk %}">Ayo main</a>{% else %}<p class="belum">Tunggu, ya. Guru dan orang tuamu sedang menyiapkan.</p>{% endif %}
     </div>
     <div class="ph"><span>Gambar maskot</span></div>
   </div>
   <ol class="wrap steps">
     <li><span class="ph"></span>Duduk nyaman</li>
-    <li><span class="ph"></span>Nyalakan kamera</li>
+    {% if murid.izin_kamera %}<li><span class="ph"></span>Nyalakan kamera</li>{% endif %}
     <li><span class="ph"></span>Main</li>
   </ol>
   <p class="stop">Boleh berhenti kapan saja.</p>

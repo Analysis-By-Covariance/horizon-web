@@ -1,43 +1,42 @@
 {% extends "binar/base.html" %}
 {% load static %}
-{% block head_title %}Orang tua Murid {{ nomor }} - BINAR{% endblock %}
+{% block head_title %}{{ murid.orang_tua }} - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}"><link rel="stylesheet" href="{% static 'binar/detail_murid.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_detail.html" %}{% endblock %}
 {% block body %}
+
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
-    <h1>Orang tua Murid {{ nomor }}</h1>
-    <p class="lead">Lihat kontak, perjanjian, dan izin yang diberikan orang tua.</p>
-    <div class="actions"><a class="btn" href="#">Hubungi orang tua</a><a class="btn" href="#">Lihat perjanjian</a></div>
+    <h1>{{ murid.orang_tua }}</h1>
+    <p class="lead">Orang tua {{ murid.nama }}. Lihat kontak, perjanjian, dan izin yang diberikan.</p>
+    <div class="actions"><a class="btn" href="mailto:{{ murid.orang_tua.email }}">Hubungi orang tua</a><a class="btn" href="{% url 'perjanjian' murid.pk %}">Lihat perjanjian</a></div>
   </div>
   <div class="list">
     <h2>Anak</h2>
     <ul>
-      <li><span class="ph"></span><div><b>Murid {{ nomor }}</b>{% if ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div>{% if ada_hasil %}<div class="do"><a class="link" href="{% url 'detail_murid' nomor %}">Detail</a></div>{% endif %}</li>
+      <li><span class="ph"></span><div><b>{{ murid.nama }}</b>{% if murid.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div>{% if murid.ada_hasil %}<div class="do"><a class="link" href="{% url 'detail_murid' murid.pk %}">Detail</a></div>{% endif %}</li>
     </ul>
   </div>
   <div class="list tips">
     <h2>Kontak</h2>
     <ul>
-      <li><b>Nama</b><div><p>Nama orang tua</p></div></li>
-      <li><b>Email</b><div><p>orangtua{{ nomor }}@example.com</p></div></li>
-      <li><b>Nomor HP</b><div><p>08xx xxxx xxxx</p></div></li>
+      <li><b>Nama</b><div><p>{{ murid.orang_tua }}</p></div></li>
+      <li><b>Email</b><div><p>{{ murid.orang_tua.email }}</p></div></li>
     </ul>
   </div>
   <div class="list">
     <h2>Perjanjian</h2>
     <ul>
-      <li><div><b>Orang tua</b><span class="state ready">Disetujui</span></div></li>
-      <li><div><b>Guru</b><span class="state ready">Disetujui</span></div></li>
+      <li><div><b>Orang tua</b><span class="state ready">Disetujui {{ murid.disetujui_orang_tua|date:"j F Y" }}</span></div></li>
+      <li><div><b>Guru</b><span class="state ready">Disetujui {{ murid.disetujui_guru|date:"j F Y" }}</span></div></li>
     </ul>
   </div>
   <div class="list">
     <h2>Izin</h2>
     <ul>
       <li><div><b>Hasil dilihat guru</b><span class="state ready">Diizinkan</span></div></li>
-      <li><div><b>Kamera</b><span class="state">Tidak diizinkan</span></div></li>
+      <li><div><b>Kamera</b>{% if murid.izin_kamera %}<span class="state ready">Diizinkan</span>{% else %}<span class="state">Tidak diizinkan</span>{% endif %}</div></li>
     </ul>
-    <p class="eg">Contoh tampilan</p>
   </div>
 </div></section>
 {% endblock %}

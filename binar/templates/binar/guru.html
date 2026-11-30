@@ -4,33 +4,32 @@
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_guru.html" %}{% endblock %}
 {% block body %}
+
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
     <h1>Kenali kebutuhan murid di kelas Anda.</h1>
     <p class="lead">Lihat hasil skrining murid dan saran untuk mendampingi mereka di kelas.</p>
-    <div class="actions"><a class="btn" href="#">Tambahkan orang tua/murid</a><a class="btn" href="#legal">Lihat aturan legal</a></div>
+    <div class="actions"><a class="btn" href="{% url 'tambah_murid' %}">Tambahkan orang tua/murid</a><a class="btn" href="{% url 'legal' %}">Lihat aturan legal</a></div>
   </div>
   <div class="list">
     <h2>Daftar Murid</h2>
     <ul>
-      <li><span class="ph"></span><div><b>Murid 1</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="{% url 'detail_murid' 1 %}">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Murid 2</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="{% url 'detail_murid' 2 %}">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Murid 3</b><span class="state">Belum skrining</span></div></li>
-      <li><span class="ph"></span><div><b>Murid 4</b><span class="state wait">Menunggu perjanjian</span></div></li>
-      <li><span class="ph"></span><div><b>Murid 5</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="{% url 'detail_murid' 5 %}">Detail</a></div></li>
+      {% for m in daftar %}
+      <li><span class="ph"></span><div><b>{{ m.nama }}</b>{% if not m.disetujui %}<span class="state wait">Menunggu perjanjian</span>{% elif m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'atur_murid' m.pk %}">Atur</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_murid' m.pk %}">Detail</a>{% endif %}</div></li>
+      {% empty %}
+      <li class="none">Belum ada murid. Tambahkan orang tua dan murid untuk mulai.</li>
+      {% endfor %}
     </ul>
-    <p class="eg">Contoh tampilan</p>
   </div>
   <div class="list">
     <h2>Daftar Orang Tua</h2>
     <ul>
-      <li><span class="ph"></span><div><b>Orang tua Murid 1</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="{% url 'detail_orang_tua' 1 %}">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Orang tua Murid 2</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="{% url 'detail_orang_tua' 2 %}">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Orang tua Murid 3</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="{% url 'detail_orang_tua' 3 %}">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Orang tua Murid 4</b><span class="state wait">Menunggu perjanjian</span></div></li>
-      <li><span class="ph"></span><div><b>Orang tua Murid 5</b><span class="state ready">Perjanjian disetujui</span></div><div class="do"><a class="link" href="{% url 'detail_orang_tua' 5 %}">Detail</a></div></li>
+      {% for m in daftar %}
+      <li><span class="ph"></span><div><b>{{ m.orang_tua }}</b><span class="sub">Orang tua {{ m.nama }}</span>{% if m.disetujui %}<span class="state ready">Perjanjian disetujui</span>{% else %}<span class="state wait">Menunggu perjanjian</span>{% endif %}</div>{% if m.disetujui %}<div class="do"><a class="link" href="{% url 'detail_orang_tua' m.pk %}">Detail</a></div>{% endif %}</li>
+      {% empty %}
+      <li class="none">Belum ada orang tua.</li>
+      {% endfor %}
     </ul>
-    <p class="eg">Contoh tampilan</p>
   </div>
 </div></section>
 {% endblock %}

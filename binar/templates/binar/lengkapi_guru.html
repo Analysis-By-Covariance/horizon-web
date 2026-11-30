@@ -13,7 +13,7 @@
     {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
     <label class="field">{{ form.nama.label }}{{ form.nama }}{{ form.nama.errors }}</label>
     <label class="field">{{ form.sekolah.label }}{{ form.sekolah }}{{ form.sekolah.errors }}</label>
-    <label class="agree">{{ form.setuju }}<span>Saya guru, dan menyetujui <a class="link" href="#">kebijakan privasi</a> serta <a class="link" href="#">syarat &amp; ketentuan</a>.{{ form.setuju.errors }}</span></label>
+    <label class="agree">{{ form.setuju }}<span>Saya guru, dan menyetujui <a class="link" href="{% url 'legal' %}#privasi" target="_blank">kebijakan privasi</a> serta <a class="link" href="{% url 'legal' %}#syarat" target="_blank">syarat &amp; ketentuan</a>.{{ form.setuju.errors }}</span></label>
     <button class="btn" type="submit">Simpan</button>
   </form>
 </div>

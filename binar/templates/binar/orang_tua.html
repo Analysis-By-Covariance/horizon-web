@@ -4,19 +4,32 @@
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/orang_tua.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_app.html" %}{% endblock %}
 {% block body %}
+
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
     <h1>Kenali cara belajar anak dengan aman.</h1>
     <p class="lead">Anak bermain game singkat, lalu Anda melihat catatan dan analisis hasilnya. Data anak aman dan hanya digunakan untuk skrining, dengan izin Anda.</p>
-    <div class="actions"><a class="btn" href="#legal">Lihat aturan legal</a><a class="btn" href="#">Hubungi guru</a><a class="btn" href="#">Lihat profil guru</a></div>
+    <div class="actions"><a class="btn" href="{% url 'legal' %}">Lihat aturan legal</a><a class="btn" href="{% if email_guru %}mailto:{{ email_guru }}{% else %}{% url 'profil_guru' %}{% endif %}">Hubungi guru</a><a class="btn" href="{% url 'profil_guru' %}">Lihat profil guru</a></div>
   </div>
+  {% if menunggu %}
+  <div class="list">
+    <h2>Perjanjian menunggu</h2>
+    <ul>
+      {% for m in menunggu %}
+      <li><div><b>Perjanjian {{ m.nama }}</b><span class="state wait">{% if m.disetujui_orang_tua %}Menunggu guru{% else %}Menunggu persetujuan Anda{% endif %}</span></div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Baca perjanjian</a></div></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   <div class="list">
     <h2>Anak Anda</h2>
     <ul>
-      <li><span class="ph"></span><div><b>Anak 1</b><span class="state ready">Hasil tersedia</span></div><div class="do"><a class="link" href="#">Mulai skrining</a><a class="link" href="#">Detail</a></div></li>
-      <li><span class="ph"></span><div><b>Anak 2</b><span class="state">Belum skrining</span></div><div class="do"><a class="link" href="#">Mulai skrining</a><a class="link" href="#">Detail</a></div></li>
+      {% for m in anak %}
+      <li><span class="ph"></span><div><b>{{ m.nama }}</b>{% if m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Perjanjian</a><a class="link" href="{% url 'skrining' m.pk %}">Mulai skrining</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_anak' m.pk %}">Detail</a>{% endif %}</div></li>
+      {% empty %}
+      <li class="none">Belum ada anak. Anak muncul setelah perjanjian disetujui semua.</li>
+      {% endfor %}
     </ul>
-    <p class="eg">Contoh tampilan</p>
   </div>
 </div></section>
 {% endblock %}

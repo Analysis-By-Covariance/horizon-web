@@ -1,0 +1,25 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Tambah orang tua dan murid - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_detail.html" %}{% endblock %}
+{% block body %}
+
+<div class="wrap">
+  <h1>Tambah orang tua dan murid</h1>
+  <p class="lead">Akun murid dibuat langsung. Orang tua mendapat undangan untuk membuat kata sandi.</p>
+  <form method="post" action="{% url 'tambah_murid' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+    <label class="field">{{ form.nama_murid.label }}{{ form.nama_murid }}{{ form.nama_murid.errors }}</label>
+    <label class="field">{{ form.kelas.label }}{{ form.kelas }}{{ form.kelas.errors }}</label>
+    <label class="field">{{ form.tanggal_lahir.label }}{{ form.tanggal_lahir }}{{ form.tanggal_lahir.errors }}</label>
+    <label class="field">{{ form.username_murid.label }}{{ form.username_murid }}{{ form.username_murid.errors }}</label>
+    <label class="field">{{ form.nama_orang_tua.label }}{{ form.nama_orang_tua }}{{ form.nama_orang_tua.errors }}</label>
+    <label class="field">{{ form.email_orang_tua.label }}{{ form.email_orang_tua }}{{ form.email_orang_tua.errors }}</label>
+    <label class="agree">{{ form.setuju }}<span>Saya menyetujui <a class="link" href="{% url 'legal' %}#perjanjian" target="_blank">perjanjian skrining</a> sebagai guru.{{ form.setuju.errors }}</span></label>
+    <button class="btn" type="submit">Tambahkan</button>
+  </form>
+  <p class="have">Satu akun orang tua dapat memiliki beberapa anak. Pakai email yang sama.</p>
+</div>
+{% endblock %}

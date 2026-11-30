@@ -90,7 +90,10 @@ DATABASES = {
 database_url = config("DATABASE_URL", default="")
 if database_url:
     DATABASES["default"] = dj_database_url.parse(
-        database_url, conn_max_age=60, conn_health_checks=True
+        database_url,
+        conn_max_age=60,
+        conn_health_checks=True,
+        disable_server_side_cursors=True,
     )
 
 
@@ -181,7 +184,7 @@ if not DEBUG:
 # Internationalization
 
 LANGUAGE_CODE = "id"
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Jakarta"
 USE_I18N = True
 USE_TZ = True
 
@@ -222,7 +225,15 @@ if smtp_host:
         },
     }
 
+EMAIL_AKTIF = bool(smtp_host)
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="") or "webmaster@localhost"
+
+
+# AI
+
+AI_ACCOUNT_ID = config("CLOUDFLARE_ACCOUNT_ID", default="")
+AI_TOKEN = config("CLOUDFLARE_AI_TOKEN", default="")
+AI_MODEL = config("CLOUDFLARE_AI_MODEL", default="") or "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 
 # Logging

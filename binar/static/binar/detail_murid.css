@@ -12,3 +12,12 @@
 .tips li { align-items:flex-start; }
 .tips li b { flex:none; width:160px; line-height:1.55; }
 .tips li p + p { margin-top:6px; }
+.aspects p.angka { font-size:14px; padding-top:0; }
+.aspects p:has(+ .angka) { padding-bottom:8px; }
+@media print {
+  header, footer, .actions, .riwayat, .izin, .aspects summary::after { display:none !important; }
+  body { min-width:0; }
+  .hero { padding:0; }
+  .hero .wrap { width:auto; }
+  .list { margin-top:28px; break-inside:avoid; }
+}

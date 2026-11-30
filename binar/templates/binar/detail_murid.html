@@ -1,52 +1,57 @@
 {% extends "binar/base.html" %}
 {% load static %}
-{% block head_title %}Murid {{ nomor }} - BINAR{% endblock %}
+{% block head_title %}{{ murid.nama }} - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}"><link rel="stylesheet" href="{% static 'binar/detail_murid.css' %}">{% endblock %}
-{% block navbar %}{% include "binar/partials/header_detail.html" %}{% endblock %}
+{% block navbar %}{% if tempat == 'rumah' %}{% include "binar/partials/header_detail.html" with kembali='orang_tua' %}{% else %}{% include "binar/partials/header_detail.html" %}{% endif %}{% endblock %}
 {% block body %}
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
-    <h1>Murid {{ nomor }}</h1>
-    <p class="lead">8 tahun, Kelas 2. Skrining terakhir 24 November 2026.</p>
-    <div class="actions"><a class="btn" href="#">Unduh hasil</a><a class="btn" href="#">Hubungi orang tua</a></div>
+    <h1>{{ murid.nama }}</h1>
+    <p class="lead">{{ murid.usia }} tahun, Kelas {{ murid.kelas }}. Skrining {{ skrining.selesai|date:"j F Y" }}.</p>
+    <div class="actions"><button class="btn cetak" type="button">Unduh hasil</button>{% if tempat == 'rumah' %}<a class="btn" href="mailto:{{ murid.guru.email }}">Hubungi guru</a>{% else %}<a class="btn" href="mailto:{{ murid.orang_tua.email }}">Hubungi orang tua</a>{% endif %}</div>
   </div>
   <div class="list">
     <h2>Ringkasan</h2>
     <div class="summary">
-      <p><b>Dua aspek perlu perhatian: Perhatian dan Memori.</b></p>
+      <p><b>{% if perlu %}{{ perlu|length }} aspek perlu perhatian: {{ perlu|join:", " }}.{% else %}Tidak ada aspek yang perlu perhatian dari {{ dinilai }} aspek yang dinilai.{% endif %}</b></p>
       <p>Hasil ini bukan diagnosis. Bicarakan dengan psikolog atau dokter untuk pemeriksaan lebih lanjut.</p>
+      <p>Batas penilaian masih versi awal dan belum divalidasi psikolog.</p>
     </div>
   </div>
   <div class="list">
     <h2>Hasil per aspek</h2>
     <div class="aspects">
-      <details><summary><span><b>Perhatian</b><span class="state ready">Perlu perhatian</span></span></summary><p>Anak diminta menekan tombol hanya saat gambar tertentu muncul. Beberapa gambar terlewat, terutama menjelang akhir game. Anak mungkin lebih cepat kehilangan fokus pada tugas yang panjang.</p></details>
-      <details><summary><span><b>Kontrol impuls</b><span class="state">Sesuai usia</span></span></summary><p>Anak diminta menahan diri saat tanda berhenti muncul. Anak dapat menunggu di sebagian besar giliran.</p></details>
-      <details><summary><span><b>Memori</b><span class="state ready">Perlu perhatian</span></span></summary><p>Anak diminta mengingat dan mengulang urutan. Urutan pendek dapat diulang, tetapi urutan yang lebih panjang belum. Anak mungkin kesulitan mengingat beberapa instruksi sekaligus.</p></details>
-      <details><summary><span><b>Gerak tubuh</b><span class="state wait">Tidak dinilai</span></span></summary><p>Orang tua tidak mengizinkan kamera, jadi aspek ini tidak dinilai. Ini tidak memengaruhi hasil aspek lain.</p></details>
+      {% for h in hasil %}
+      <details><summary><span><b>{{ h.get_aspek_display }}</b><span class="state{% if h.status == 'perlu' %} ready{% elif h.status == 'tidak_dinilai' %} wait{% endif %}">{{ h.get_status_display }}</span></span></summary><p>{{ h.penjelasan }}</p>{% if h.total %}<p class="angka">{% if h.aspek == 'gerak' %}{{ h.tepat }} dari {{ h.total }} gambar terbaca{% elif h.aspek == 'memori' %}{{ h.tepat }} dari {{ h.total }} urutan tepat{% else %}{{ h.tepat }} dari {{ h.total }} respons tepat{% endif %}. Waktu {% if h.durasi < 60 %}{{ h.durasi }} detik{% else %}{% widthratio h.durasi 60 1 %} menit{% endif %}.{% if h.aspek != 'gerak' %} {% if h.bantuan %}Instruksi diputar ulang {{ h.bantuan }} kali.{% else %}Tanpa bantuan.{% endif %}{% endif %}</p>{% endif %}</details>
+      {% endfor %}
     </div>
   </div>
   <div class="list tips">
-    <h2>Saran di kelas</h2>
+    <h2>Saran di {{ tempat }}</h2>
     <ul>
-      <li><b>Perhatian</b><div><p>Beri satu instruksi pendek setiap kali.</p><p>Bagi tugas panjang menjadi beberapa bagian kecil.</p></div></li>
-      <li><b>Memori</b><div><p>Tulis langkah tugas di papan.</p><p>Minta murid mengulang instruksi dengan kata-katanya sendiri.</p></div></li>
+      {% for aspek, kalimat in saran %}
+      <li><b>{{ aspek }}</b><div>{% for k in kalimat %}<p>{{ k }}</p>{% endfor %}</div></li>
+      {% empty %}
+      <li class="none">Tidak ada saran khusus.</li>
+      {% endfor %}
     </ul>
+    {% if saran %}<p class="eg">{% if skrining.saran_sumber == 'ai' %}Dipilih AI dari daftar saran BINAR.{% else %}Diambil dari daftar saran BINAR.{% endif %} Daftar ini belum ditinjau psikolog.</p>{% endif %}
   </div>
-  <div class="list">
+  <div class="list riwayat">
     <h2>Riwayat skrining</h2>
     <ul>
-      <li><div><b>24 November 2026</b><span class="state ready">Selesai</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
-      <li><div><b>10 Agustus 2026</b><span class="state ready">Selesai</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
+      {% for s in riwayat %}
+      <li><div><b>{{ s.selesai|date:"j F Y, H.i" }}</b><span class="state ready">Selesai</span></div><div class="do">{% if s.pk == skrining.pk %}<span class="sub">Sedang dilihat</span>{% else %}<a class="link" href="?skrining={{ s.pk }}">Lihat</a>{% endif %}</div></li>
+      {% endfor %}
     </ul>
   </div>
-  <div class="list">
+  <div class="list izin">
     <h2>Perjanjian dan izin</h2>
     <ul>
-      <li><div><b>Perjanjian</b><span class="state ready">Disetujui semua</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
-      <li><div><b>Izin kamera</b><span class="state">Tidak diizinkan</span></div></li>
+      <li><div><b>Perjanjian</b><span class="state ready">Disetujui semua</span></div><div class="do"><a class="link" href="{% url 'perjanjian' murid.pk %}">Lihat</a></div></li>
+      <li><div><b>Izin kamera</b>{% if murid.izin_kamera %}<span class="state ready">Diizinkan</span>{% else %}<span class="state">Tidak diizinkan</span>{% endif %}</div></li>
     </ul>
-    <p class="eg">Contoh tampilan</p>
   </div>
 </div></section>
 {% endblock %}
+{% block page_js %}<script src="{% static 'binar/cetak.js' %}"></script>{% endblock %}

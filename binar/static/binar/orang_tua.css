@@ -24,3 +24,4 @@ main { flex:1; display:grid; }
 .state::before { content:""; width:10px; height:10px; border:1.5px solid var(--mid); border-radius:50%; }
 .state.ready { color:var(--ink); }
 .state.ready::before { background:var(--ink); border-color:var(--ink); }
+.list .none { color:var(--mid); }

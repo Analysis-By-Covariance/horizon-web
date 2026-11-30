@@ -25,3 +25,7 @@ main { flex:1; display:grid; }
 .state.ready { color:var(--ink); }
 .state.ready::before { background:var(--ink); border-color:var(--ink); }
 .state.wait::before { border-style:dashed; }
+.actions button.btn { font:inherit; font-weight:600; cursor:pointer; }
+.list .none { color:var(--mid); }
+.sub { display:block; margin-top:4px; font-size:14px; color:var(--mid); }
+.aslink { font:inherit; font-size:15px; font-weight:600; background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }

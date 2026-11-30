@@ -14,7 +14,7 @@
     {% for field in form.visible_fields %}{% if field.name != 'setuju' %}
     <label class="field">{{ field.label }}{{ field }}{{ field.errors }}</label>
     {% endif %}{% endfor %}
-    <label class="agree">{{ form.setuju }}<span>Saya guru, dan menyetujui <a class="link" href="#">kebijakan privasi</a> serta <a class="link" href="#">syarat &amp; ketentuan</a>.{{ form.setuju.errors }}</span></label>
+    <label class="agree">{{ form.setuju }}<span>Saya guru, dan menyetujui <a class="link" href="{% url 'legal' %}#privasi" target="_blank">kebijakan privasi</a> serta <a class="link" href="{% url 'legal' %}#syarat" target="_blank">syarat &amp; ketentuan</a>.{{ form.setuju.errors }}</span></label>
     {{ redirect_field }}
     <button class="btn" type="submit">Daftar</button>
   </form>

@@ -1,0 +1,9 @@
+.page-head { padding:80px 0; border-bottom:1px solid var(--line); text-align:center; }
+.page-head h1 { font-size:48px; }
+.page-head p { margin-top:16px; font-size:18px; color:var(--mid); }
+.pasal { width:800px; padding:24px 0 104px; }
+.pasal section { padding-top:56px; }
+.pasal h2 { font-size:28px; margin-bottom:16px; }
+.pasal p + p { margin-top:12px; }
+.butir { list-style:disc; padding-left:22px; }
+.butir li + li { margin-top:8px; }

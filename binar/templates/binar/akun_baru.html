@@ -1,0 +1,23 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Akun murid - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_detail.html" %}{% endblock %}
+{% block body %}
+
+<div class="wrap">
+  <h1>{{ murid.nama }}</h1>
+  {% if akun.sandi %}
+  <p class="lead">Catat kata sandi ini sekarang. Kata sandi tidak ditampilkan lagi.</p>
+  <dl class="akun"><div><dt>Username murid</dt><dd>{{ murid.user.username }}</dd></div><div><dt>Kata sandi murid</dt><dd>{{ akun.sandi }}</dd></div></dl>
+  {% endif %}
+  {% if akun.jenis == 'email' %}
+  <p class="notice">Undangan dikirim ke <b>{{ murid.orang_tua.email }}</b>.</p>
+  {% elif akun.jenis == 'tautan' %}
+  <p class="notice">Email BINAR belum aktif. Berikan tautan ini hanya kepada orang tua murid, dan jangan dibuka sendiri.<br><b class="tautan">{{ akun.tautan }}</b></p>
+  {% elif akun.jenis == 'aktif' %}
+  <p class="notice"><b>{{ murid.orang_tua }}</b> sudah punya akun. Minta orang tua masuk dan menyetujui perjanjian.</p>
+  {% endif %}
+  <p class="have"><a class="link" href="{% url 'guru' %}">Kembali ke halaman guru</a></p>
+</div>
+{% endblock %}

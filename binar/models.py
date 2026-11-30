@@ -1,5 +1,7 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class GuruProfile(models.Model):
@@ -10,3 +12,99 @@ class GuruProfile(models.Model):
 
     def __str__(self):
         return f"{self.user} ({self.sekolah})"
+
+
+class Murid(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="murid"
+    )
+    guru = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="murid_guru"
+    )
+    orang_tua = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="murid_orang_tua"
+    )
+    nama = models.CharField(max_length=150)
+    tanggal_lahir = models.DateField()
+    kelas = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(6)]
+    )
+    disetujui_guru = models.DateTimeField(null=True, blank=True)
+    disetujui_orang_tua = models.DateTimeField(null=True, blank=True)
+    izin_kamera = models.BooleanField(default=False)
+    dibuat = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nama", "pk"]
+        verbose_name_plural = "murid"
+
+    def __str__(self):
+        return self.nama
+
+    @property
+    def usia(self):
+        today = timezone.localdate()
+        born = self.tanggal_lahir
+        return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+    @property
+    def disetujui(self):
+        return bool(self.disetujui_guru and self.disetujui_orang_tua)
+
+    @property
+    def skrining_terakhir(self):
+        return next(iter(self.skrining.all()), None)
+
+    @property
+    def ada_hasil(self):
+        return self.disetujui and self.skrining_terakhir is not None
+
+
+class Skrining(models.Model):
+    murid = models.ForeignKey(Murid, on_delete=models.CASCADE, related_name="skrining")
+    kode = models.UUIDField(unique=True)
+    selesai = models.DateTimeField(auto_now_add=True)
+    saran = models.JSONField(default=dict, blank=True)
+    saran_sumber = models.CharField(max_length=10, default="baku")
+    saran_model = models.CharField(max_length=100, blank=True)
+    versi = models.CharField(max_length=20)
+
+    class Meta:
+        ordering = ["-selesai", "-pk"]
+        verbose_name_plural = "skrining"
+
+    def __str__(self):
+        return f"{self.murid} ({timezone.localtime(self.selesai):%d-%m-%Y})"
+
+
+class HasilAspek(models.Model):
+    class Aspek(models.TextChoices):
+        PERHATIAN = "perhatian", "Perhatian"
+        IMPULS = "impuls", "Kontrol impuls"
+        MEMORI = "memori", "Memori"
+        GERAK = "gerak", "Gerak tubuh"
+
+    class Status(models.TextChoices):
+        SESUAI = "sesuai", "Sesuai usia"
+        PERLU = "perlu", "Perlu perhatian"
+        TIDAK_DINILAI = "tidak_dinilai", "Tidak dinilai"
+
+    skrining = models.ForeignKey(Skrining, on_delete=models.CASCADE, related_name="hasil")
+    aspek = models.CharField(max_length=10, choices=Aspek)
+    status = models.CharField(max_length=15, choices=Status)
+    penjelasan = models.TextField()
+    tepat = models.PositiveIntegerField(default=0)
+    total = models.PositiveIntegerField(default=0)
+    durasi = models.PositiveIntegerField(default=0)
+    bantuan = models.PositiveIntegerField(default=0)
+    metrik = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name_plural = "hasil aspek"
+        constraints = [
+            models.UniqueConstraint(fields=["skrining", "aspek"], name="binar_hasil_aspek_unik")
+        ]
+
+    def __str__(self):
+        return f"{self.get_aspek_display()}: {self.get_status_display()}"
