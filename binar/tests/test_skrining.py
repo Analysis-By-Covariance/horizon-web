@@ -11,9 +11,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from binar import penilaian, saran
 from binar.models import HasilAspek, Murid, Skrining
 from binar.roles import GURU, MURID, ORANG_TUA
+from binar.skrining import penilaian, saran
 
 User = get_user_model()
 PASSWORD = "a-Strong-pass-123"
@@ -152,12 +152,12 @@ class SaranTests(TestCase):
 
     def test_bad_ai_answer_falls_back(self):
         for jawaban in ["halo", {}, {"kelas": {"perhatian": ["obat"]}, "rumah": {"perhatian": ["pr1"]}}, None]:
-            with self.subTest(str(jawaban)), self.assertLogs("binar.saran", "WARNING"):
+            with self.subTest(str(jawaban)), self.assertLogs("binar.skrining.saran", "WARNING"):
                 self.assertEqual(self.ai(jawaban)[0][1], "baku")
 
     @override_settings(AI_ACCOUNT_ID="a", AI_TOKEN="t", AI_MODEL="m")
     def test_network_error_falls_back(self):
-        with patch("urllib.request.urlopen", side_effect=TimeoutError), self.assertLogs("binar.saran", "WARNING"):
+        with patch("urllib.request.urlopen", side_effect=TimeoutError), self.assertLogs("binar.skrining.saran", "WARNING"):
             self.assertEqual(saran.pilih(2, self.status)[1], "baku")
 
     def test_codes_are_unique(self):

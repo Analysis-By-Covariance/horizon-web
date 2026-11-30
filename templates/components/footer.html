@@ -1,0 +1,10 @@
+{% load static %}<footer><div class="wrap">
+  <div class="links">
+    <div><a class="logo" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}"><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#bintang"></use></svg></span>BINAR</a><p>Skrining dan rekomendasi untuk anak ADHD usia SD di Indonesia, dalam satu tempat.</p></div>
+    <div><h3>BINAR</h3><ul><li><a href="{% url 'cara_kerja' %}">Cara Kerja</a></li><li><a href="{% url 'faq' %}">FAQ</a></li></ul></div>
+    <div><h3>Mulai</h3><ul><li><a href="{% url 'demo' %}">Ayo mulai</a></li><li><a href="{% url 'masuk' %}">Masuk</a></li><li><a href="{% url 'daftar' %}">Daftar guru</a></li></ul></div>
+    <div id="legal"><h3>Legal</h3><ul><li><a href="{% url 'legal' %}#disclaimer">Disclaimer medis</a></li><li><a href="{% url 'legal' %}#privasi">Kebijakan privasi</a></li><li><a href="{% url 'legal' %}#syarat">Syarat &amp; ketentuan</a></li></ul></div>
+    <div id="kontak"><h3>Kontak</h3><ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">YouTube</a></li><li><a href="#">Facebook</a></li></ul></div>
+  </div>
+  <div class="legal"><p>BINAR bukan alat diagnosis. Bawa hasil skrining ke psikolog atau dokter anak tumbuh kembang untuk didiskusikan.</p><p>© 2026 BINAR Team</p></div>
+</div></footer>

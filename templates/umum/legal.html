@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Aturan legal - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/legal.css' %}">{% endblock %}
+{% block body %}
+<section class="page-head"><div class="wrap"><h1>Aturan legal</h1><p>Versi awal, berlaku untuk uji coba BINAR.</p></div></section>
+<div class="wrap pasal">
+  <section id="disclaimer">
+    <h2>Disclaimer medis</h2>
+    <p>BINAR adalah skrining awal, bukan alat diagnosis dan bukan pengganti pemeriksaan psikolog atau dokter. Batas penilaian masih versi awal dan belum divalidasi secara klinis.</p>
+    <p>Hasil dapat dipengaruhi kondisi anak, perangkat, dan suasana saat bermain. Jangan memulai atau menghentikan penanganan apa pun hanya karena hasil BINAR.</p>
+  </section>
+  <section id="perjanjian">
+    <h2>Perjanjian skrining</h2>
+    {% include "components/butir_perjanjian.html" %}
+  </section>
+  <section id="privasi">
+    <h2>Kebijakan privasi</h2>
+    <p>BINAR menyimpan data akun, nama, tanggal lahir, kelas, persetujuan, dan hasil skrining. Data dipakai hanya untuk skrining dan saran pendampingan.</p>
+    <p>Hasil anak hanya dapat dibuka orang tua dan guru yang terhubung, setelah perjanjian disetujui semua, serta admin BINAR untuk perawatan sistem.</p>
+    <p>Gambar kamera diolah di perangkat dan tidak dikirim. Perangkat mengunduh program pembaca gerak dari layanan pihak ketiga saat kamera dinyalakan.</p>
+    <p>Orang tua dapat menghapus hasil lewat halaman perjanjian, atau meminta penghapusan akun lewat guru.</p>
+  </section>
+  <section id="syarat">
+    <h2>Syarat &amp; ketentuan</h2>
+    <p>Guru hanya boleh mendaftarkan murid yang diajarnya dan wajib mengisi data dengan benar. Orang tua atau wali wajib membaca perjanjian sebelum menyetujui.</p>
+    <p>Jangan membagikan akun atau hasil anak kepada orang yang tidak berkepentingan.</p>
+  </section>
+</div>
+{% endblock %}

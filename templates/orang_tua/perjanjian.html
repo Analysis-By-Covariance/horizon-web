@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Perjanjian - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" with kembali='halaman_saya' %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+
+<div class="wrap">
+  <h1>Perjanjian skrining</h1>
+  <p class="lead">{{ murid.nama }}, Kelas {{ murid.kelas }}. Guru: {{ murid.guru }}. Orang tua: {{ murid.orang_tua }}.</p>
+  <div class="isi">
+    {% include "components/butir_perjanjian.html" %}
+    <p><b>Guru:</b> {% if murid.disetujui_guru %}disetujui {{ murid.disetujui_guru|date:"j F Y" }}{% else %}menunggu{% endif %}. <b>Orang tua:</b> {% if murid.disetujui_orang_tua %}disetujui {{ murid.disetujui_orang_tua|date:"j F Y" }}{% else %}menunggu{% endif %}. <b>Kamera:</b> {% if murid.izin_kamera %}diizinkan{% else %}tidak diizinkan{% endif %}.</p>
+  </div>
+  {% if sebagai_orang_tua %}
+  <form method="post">
+    {% csrf_token %}
+    <label class="agree"><input type="checkbox" name="setuju" required{% if murid.disetujui_orang_tua %} checked{% endif %}><span>Saya orang tua atau wali anak ini, dan menyetujui perjanjian.{{ form.setuju.errors }}</span></label>
+    <label class="agree">{{ form.izin_kamera }}<span>Saya mengizinkan kamera dipakai saat anak bermain (boleh dikosongkan).</span></label>
+    <button class="btn" type="submit" name="aksi" value="simpan">{% if murid.disetujui_orang_tua %}Simpan izin{% else %}Setujui{% endif %}</button>
+  </form>
+  {% if murid.disetujui_orang_tua %}
+  <form class="social" method="post">{% csrf_token %}<button class="btn outline" type="submit" name="aksi" value="cabut">Cabut persetujuan</button></form>
+  {% endif %}
+  {% if murid.skrining_terakhir %}<p class="have"><a class="link" href="{% url 'hapus_hasil' murid.pk %}">Hapus semua hasil skrining</a></p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

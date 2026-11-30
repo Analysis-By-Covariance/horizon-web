@@ -1,0 +1,13 @@
+{% load static %}<header>
+  <div class="wrap">
+    <a class="logo" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}"><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#bintang"></use></svg></span>BINAR</a>
+    <nav aria-label="Navigasi utama"><a href="{% url 'cara_kerja' %}"{% if request.resolver_match.url_name == 'cara_kerja' %} aria-current="page"{% endif %}>Cara Kerja</a><a href="{% url 'faq' %}"{% if request.resolver_match.url_name == 'faq' %} aria-current="page"{% endif %}>FAQ</a><a href="#kontak">Kontak</a></nav>
+    <div class="account">
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="plain" type="submit">Logout</button></form><a class="reg name" href="{% url 'profile' %}">{{ user.display_name|default:user.username }}</a>
+      {% else %}
+      <a href="{% url 'masuk' %}">Masuk</a><a class="reg" href="{% url 'daftar' %}">Daftar</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

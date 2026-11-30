@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}{{ murid.nama }} - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/guru.css' %}"><link rel="stylesheet" href="{% static 'css/detail_murid.css' %}">{% endblock %}
+{% block navbar %}{% if tempat == 'rumah' %}{% include "components/header_detail.html" with kembali='orang_tua' %}{% else %}{% include "components/header_detail.html" %}{% endif %}{% endblock %}
+{% block kelas %}aplikasi{% endblock %}
+{% block body %}
+<section class="hero" id="hero"><div class="wrap">
+  <div class="text">
+    <h1>{{ murid.nama }}</h1>
+    <p class="lead">{{ murid.usia }} tahun, Kelas {{ murid.kelas }}. Skrining {{ skrining.selesai|date:"j F Y" }}.</p>
+    <div class="actions"><button class="btn cetak" type="button">Unduh hasil</button>{% if tempat == 'rumah' %}<a class="btn" href="mailto:{{ murid.guru.email }}">Hubungi guru</a>{% else %}<a class="btn" href="mailto:{{ murid.orang_tua.email }}">Hubungi orang tua</a>{% endif %}</div>
+  </div>
+  <div class="list">
+    <h2>Ringkasan</h2>
+    <div class="summary{% if perlu %} ada{% endif %}">
+      <p><b>{% if perlu %}{{ perlu|length }} aspek perlu perhatian: {{ perlu|join:", " }}.{% else %}Tidak ada aspek yang perlu perhatian dari {{ dinilai }} aspek yang dinilai.{% endif %}</b></p>
+      <p>Hasil ini bukan diagnosis. Bicarakan dengan psikolog atau dokter untuk pemeriksaan lebih lanjut.</p>
+      <p>Batas penilaian masih versi awal dan belum divalidasi psikolog.</p>
+    </div>
+  </div>
+  <div class="list">
+    <h2>Hasil per aspek</h2>
+    <div class="aspects">
+      {% for h in hasil %}
+      <details><summary><span><b>{{ h.get_aspek_display }}</b><span class="state{% if h.status == 'tidak_dinilai' %} wait{% else %} {{ h.status }}{% endif %}">{{ h.get_status_display }}</span></span></summary><p>{{ h.penjelasan }}</p>{% if h.total %}<p class="angka">{% if h.aspek == 'gerak' %}{{ h.tepat }} dari {{ h.total }} gambar terbaca{% elif h.aspek == 'memori' %}{{ h.tepat }} dari {{ h.total }} urutan tepat{% else %}{{ h.tepat }} dari {{ h.total }} respons tepat{% endif %}. Waktu {% if h.durasi < 60 %}{{ h.durasi }} detik{% else %}{% widthratio h.durasi 60 1 %} menit{% endif %}.{% if h.aspek != 'gerak' %} {% if h.bantuan %}Instruksi diputar ulang {{ h.bantuan }} kali.{% else %}Tanpa bantuan.{% endif %}{% endif %}</p>{% endif %}</details>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="list tips">
+    <h2>Saran di {{ tempat }}</h2>
+    <ul>
+      {% for aspek, kalimat in saran %}
+      <li><b>{{ aspek }}</b><div>{% for k in kalimat %}<p>{{ k }}</p>{% endfor %}</div></li>
+      {% empty %}
+      <li class="none">Tidak ada saran khusus.</li>
+      {% endfor %}
+    </ul>
+    {% if saran %}<p class="eg">{% if skrining.saran_sumber == 'ai' %}Dipilih AI dari daftar saran BINAR.{% else %}Diambil dari daftar saran BINAR.{% endif %} Daftar ini belum ditinjau psikolog.</p>{% endif %}
+  </div>
+  <div class="list riwayat">
+    <h2>Riwayat skrining</h2>
+    <ul>
+      {% for s in riwayat %}
+      <li><div><b>{{ s.selesai|date:"j F Y, H.i" }}</b><span class="state ready">Selesai</span></div><div class="do">{% if s.pk == skrining.pk %}<span class="sub">Sedang dilihat</span>{% else %}<a class="link" href="?skrining={{ s.pk }}">Lihat</a>{% endif %}</div></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="list izin">
+    <h2>Perjanjian dan izin</h2>
+    <ul>
+      <li><div><b>Perjanjian</b><span class="state ready">Disetujui semua</span></div><div class="do"><a class="link" href="{% url 'perjanjian' murid.pk %}">Lihat</a></div></li>
+      <li><div><b>Izin kamera</b>{% if murid.izin_kamera %}<span class="state ready">Diizinkan</span>{% else %}<span class="state">Tidak diizinkan</span>{% endif %}</div></li>
+    </ul>
+  </div>
+</div></section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/cetak.js' %}"></script>{% endblock %}

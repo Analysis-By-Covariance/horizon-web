@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Akun - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" with kembali='guru' %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>{{ akun.nama }}</h1>
+  {% if akun.sandi %}
+  <p class="lead">Catat kata sandi ini sekarang. Kata sandi tidak ditampilkan lagi.</p>
+  <dl class="akun"><div><dt>Masuk dengan</dt><dd>{{ akun.login }}</dd></div><div><dt>Kata sandi baru</dt><dd>{{ akun.sandi }}</dd></div></dl>
+  {% elif akun.jenis == 'orang_tua_ada' %}
+  <p class="lead">Orang tua ini sudah punya akun dan sekarang ada di daftar Anda. Kata sandinya tidak berubah.</p>
+  {% else %}
+  <p class="lead">Akun sudah dibuat. Berikan email dan kata sandi yang tadi Anda isi.</p>
+  <dl class="akun"><div><dt>Email</dt><dd>{{ akun.login }}</dd></div><div><dt>{% if akun.wali %}Orang tua{% else %}Peran{% endif %}</dt><dd>{{ akun.wali|default:"Orang tua" }}</dd></div></dl>
+  {% endif %}
+  {% if akun.jenis == 'orang_tua' or akun.jenis == 'sandi_orang_tua' %}
+  <p class="notice"><b>Orang tua</b> wajib mengganti kata sandi saat pertama masuk.</p>
+  {% elif akun.jenis == 'murid' %}
+  <p class="notice"><b>{{ akun.wali }}</b> perlu masuk dan menyetujui perjanjian sebelum murid bisa bermain.</p>
+  {% endif %}
+  <p class="have">{% if akun.orang_tua %}<a class="link" href="{% url 'tambah_murid' %}?orang_tua={{ akun.orang_tua }}">Tambah murid untuk orang tua ini</a> · {% endif %}<a class="link" href="{% url 'guru' %}">Kembali ke halaman guru</a></p>
+</div>
+{% endblock %}

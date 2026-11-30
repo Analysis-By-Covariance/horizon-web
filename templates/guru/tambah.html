@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Tambah akun - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/masuk.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" with kembali='guru' %}{% endblock %}
+{% block kelas %}masuk{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Tambah akun</h1>
+  <ul class="pick dua">
+    <li><a href="{% url 'tambah_orang_tua' %}"><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#orang-tua"></use></svg></span><h2>Orang tua</h2><p>Buat akun orang tua terlebih dahulu.</p><span class="go">Tambah orang tua</span></a></li>
+    <li>{% if ada_orang_tua %}<a href="{% url 'tambah_murid' %}"><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#murid"></use></svg></span><h2>Murid</h2><p>Tambahkan murid pada orang tua yang sudah ada.</p><span class="go">Tambah murid</span></a>{% else %}<div class="tutup" aria-disabled="true"><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#murid"></use></svg></span><h2>Murid</h2><p>Bisa ditambahkan setelah ada orang tua.</p><span class="go">Tambah orang tua dulu</span></div>{% endif %}</li>
+  </ul>
+  <div class="accounts">
+    <p><b>Orang tua</b> wajib mengganti kata sandi saat pertama masuk.</p>
+    <p><b>Satu orang tua</b> dapat memiliki beberapa murid.</p>
+  </div>
+</div>
+{% endblock %}

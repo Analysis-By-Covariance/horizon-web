@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Daftar - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_back.html" %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Daftar sebagai guru</h1>
+  <p class="lead">Setelah daftar, guru menambahkan akun orang tua dan murid.</p>
+  <p class="notice"><b>Orang tua dan murid</b> tidak bisa daftar sendiri. Minta guru untuk menambahkan akun.</p>
+  <form method="post" action="{% url 'daftar' %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form.visible_fields %}{% if field.name != 'setuju' %}
+    <label class="field">{{ field.label }}{{ field }}{{ field.errors }}</label>
+    {% endif %}{% endfor %}
+    <label class="agree">{{ form.setuju }}<span>Saya guru, dan menyetujui <a class="link" href="{% url 'legal' %}#privasi" target="_blank">kebijakan privasi</a> serta <a class="link" href="{% url 'legal' %}#syarat" target="_blank">syarat &amp; ketentuan</a>.{{ form.setuju.errors }}</span></label>
+    {{ redirect_field }}
+    <button class="btn" type="submit">Daftar</button>
+  </form>
+  {% include "components/social.html" with aksi="Daftar" %}
+  <p class="have">Sudah punya akun? <a class="link" href="{% url 'masuk' %}">Masuk</a></p>
+</div>
+{% endblock %}

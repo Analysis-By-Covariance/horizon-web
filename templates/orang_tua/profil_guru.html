@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Profil guru - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/guru.css' %}"><link rel="stylesheet" href="{% static 'css/detail_murid.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" with kembali='orang_tua' %}{% endblock %}
+{% block kelas %}aplikasi{% endblock %}
+{% block body %}
+
+<section class="hero"><div class="wrap">
+  <div class="text"><h1>Profil guru</h1></div>
+  {% for g, profil, anak in guru %}
+  <div class="list tips">
+    <h2>{{ g }}</h2>
+    <ul>
+      <li><b>Sekolah</b><div><p>{{ profil.sekolah|default:"Belum diisi" }}</p></div></li>
+      <li><b>Email</b><div><p><a class="link" href="mailto:{{ g.email }}">{{ g.email }}</a></p></div></li>
+      <li><b>Guru dari</b><div><p>{{ anak|join:", " }}</p></div></li>
+    </ul>
+  </div>
+  {% empty %}
+  <div class="list"><ul><li class="none">Belum ada guru yang terhubung.</li></ul></div>
+  {% endfor %}
+</div></section>
+{% endblock %}

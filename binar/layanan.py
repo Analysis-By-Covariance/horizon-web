@@ -7,9 +7,9 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import penilaian, saran
 from .models import HasilAspek, HubunganGuru, Murid, SandiAwal, Skrining
 from .roles import MURID, ORANG_TUA
+from .skrining import penilaian, saran
 
 User = get_user_model()
 KATA = [

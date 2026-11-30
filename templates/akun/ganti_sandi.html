@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Ganti kata sandi - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" with kembali='home' %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Ganti kata sandi</h1>
+  <p class="lead">Kata sandi Anda dibuat oleh guru. Buat kata sandi baru yang hanya Anda ketahui.</p>
+  <form method="post" action="{% url 'ganti_sandi' %}">
+    {% csrf_token %}
+    <div class="field sandi"><label for="{{ form.new_password1.id_for_label }}">{{ form.new_password1.label }}</label><span class="kotak">{{ form.new_password1 }}<button class="lihat" type="button" aria-pressed="false">Lihat</button></span>{{ form.new_password1.errors }}</div>
+    <div class="field sandi"><label for="{{ form.new_password2.id_for_label }}">{{ form.new_password2.label }}</label><span class="kotak">{{ form.new_password2 }}<button class="lihat" type="button" aria-pressed="false">Lihat</button></span>{{ form.new_password2.errors }}</div>
+    <button class="btn" type="submit">Simpan</button>
+  </form>
+</div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/sandi.js' %}"></script>{% endblock %}

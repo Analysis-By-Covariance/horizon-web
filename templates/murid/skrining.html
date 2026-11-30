@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}{% if demo %}Demo{% else %}Skrining{% endif %} - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/skrining.css' %}">{% endblock %}
+{% block navbar %}{% endblock %}
+{% block kelas %}main-game{% endblock %}
+{% block body %}
+<div id="skrining" data-modul="{% static 'js/game/kamera.mjs' %}" data-csrf="{{ csrf_token }}" data-pulang="{% if demo %}{% url 'home' %}{% else %}{% url 'halaman_saya' %}{% endif %}"{% if demo %} data-demo{% else %} data-kirim="{{ kirim }}"{% if murid.izin_kamera %} data-kamera{% endif %}{% endif %}>
+  <div class="atas"><span class="langkah" aria-live="polite"></span><button class="dengar" type="button">Dengarkan</button><button class="lewati" type="button" hidden>Lewati game ini</button><button class="berhenti" type="button" hidden>Berhenti</button></div>
+  <div class="layar"></div>
+  <video muted playsinline hidden aria-label="Kamera"></video>
+  <noscript><p>Nyalakan JavaScript untuk bermain.</p></noscript>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_js %}<script src="{% static 'js/game/skrining.js' %}"></script>{% endblock %}
