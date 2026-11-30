@@ -3,6 +3,7 @@
 {% block head_title %}Orang Tua - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/orang_tua.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_app.html" %}{% endblock %}
+{% block kelas %}aplikasi{% endblock %}
 {% block body %}
 
 <section class="hero" id="hero"><div class="wrap">
@@ -25,7 +26,7 @@
     <h2>Anak Anda</h2>
     <ul>
       {% for m in anak %}
-      <li><span class="ph"></span><div><b>{{ m.nama }}</b>{% if m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Perjanjian</a><a class="link" href="{% url 'skrining' m.pk %}">Mulai skrining</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_anak' m.pk %}">Detail</a>{% endif %}</div></li>
+      <li><span class="ph huruf" aria-hidden="true">{{ m.nama|slice:":1"|upper }}</span><div><b>{{ m.nama }}</b>{% if m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Perjanjian</a><a class="link" href="{% url 'skrining' m.pk %}">Mulai skrining</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_anak' m.pk %}">Detail</a>{% endif %}</div></li>
       {% empty %}
       <li class="none">Belum ada anak. Anak muncul setelah perjanjian disetujui semua.</li>
       {% endfor %}

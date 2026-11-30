@@ -3,9 +3,10 @@
 {% block lang %}id{% endblock %}
 {% block head_title %}BINAR{% endblock %}
 {% block extra_head %}
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="{% static 'binar/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'binar/binar.css' %}">
   {% block page_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'binar/tema.css' %}">
 {% endblock %}
 {% block navbar %}{% if request.resolver_match.url_name == 'profile' %}{% include "binar/partials/header_detail.html" with kembali='halaman_saya' %}{% else %}{% include "binar/partials/header_public.html" %}{% endif %}{% endblock %}
 {% block body %}<div class="wrap page">{% block content %}{% endblock %}</div>{% endblock %}

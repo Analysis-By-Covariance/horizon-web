@@ -3,6 +3,7 @@
 {% block head_title %}Masuk - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}"><link rel="stylesheet" href="{% static 'binar/login.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_back.html" %}{% endblock %}
+{% block kelas %}form{% endblock %}
 {% block body %}
 {% url 'halaman_saya' as halaman_saya %}
 <div class="wrap">

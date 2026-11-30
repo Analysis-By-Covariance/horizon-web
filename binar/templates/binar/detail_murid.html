@@ -3,6 +3,7 @@
 {% block head_title %}{{ murid.nama }} - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}"><link rel="stylesheet" href="{% static 'binar/detail_murid.css' %}">{% endblock %}
 {% block navbar %}{% if tempat == 'rumah' %}{% include "binar/partials/header_detail.html" with kembali='orang_tua' %}{% else %}{% include "binar/partials/header_detail.html" %}{% endif %}{% endblock %}
+{% block kelas %}aplikasi{% endblock %}
 {% block body %}
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
@@ -12,7 +13,7 @@
   </div>
   <div class="list">
     <h2>Ringkasan</h2>
-    <div class="summary">
+    <div class="summary{% if perlu %} ada{% endif %}">
       <p><b>{% if perlu %}{{ perlu|length }} aspek perlu perhatian: {{ perlu|join:", " }}.{% else %}Tidak ada aspek yang perlu perhatian dari {{ dinilai }} aspek yang dinilai.{% endif %}</b></p>
       <p>Hasil ini bukan diagnosis. Bicarakan dengan psikolog atau dokter untuk pemeriksaan lebih lanjut.</p>
       <p>Batas penilaian masih versi awal dan belum divalidasi psikolog.</p>
@@ -22,7 +23,7 @@
     <h2>Hasil per aspek</h2>
     <div class="aspects">
       {% for h in hasil %}
-      <details><summary><span><b>{{ h.get_aspek_display }}</b><span class="state{% if h.status == 'perlu' %} ready{% elif h.status == 'tidak_dinilai' %} wait{% endif %}">{{ h.get_status_display }}</span></span></summary><p>{{ h.penjelasan }}</p>{% if h.total %}<p class="angka">{% if h.aspek == 'gerak' %}{{ h.tepat }} dari {{ h.total }} gambar terbaca{% elif h.aspek == 'memori' %}{{ h.tepat }} dari {{ h.total }} urutan tepat{% else %}{{ h.tepat }} dari {{ h.total }} respons tepat{% endif %}. Waktu {% if h.durasi < 60 %}{{ h.durasi }} detik{% else %}{% widthratio h.durasi 60 1 %} menit{% endif %}.{% if h.aspek != 'gerak' %} {% if h.bantuan %}Instruksi diputar ulang {{ h.bantuan }} kali.{% else %}Tanpa bantuan.{% endif %}{% endif %}</p>{% endif %}</details>
+      <details><summary><span><b>{{ h.get_aspek_display }}</b><span class="state{% if h.status == 'tidak_dinilai' %} wait{% else %} {{ h.status }}{% endif %}">{{ h.get_status_display }}</span></span></summary><p>{{ h.penjelasan }}</p>{% if h.total %}<p class="angka">{% if h.aspek == 'gerak' %}{{ h.tepat }} dari {{ h.total }} gambar terbaca{% elif h.aspek == 'memori' %}{{ h.tepat }} dari {{ h.total }} urutan tepat{% else %}{{ h.tepat }} dari {{ h.total }} respons tepat{% endif %}. Waktu {% if h.durasi < 60 %}{{ h.durasi }} detik{% else %}{% widthratio h.durasi 60 1 %} menit{% endif %}.{% if h.aspek != 'gerak' %} {% if h.bantuan %}Instruksi diputar ulang {{ h.bantuan }} kali.{% else %}Tanpa bantuan.{% endif %}{% endif %}</p>{% endif %}</details>
       {% endfor %}
     </div>
   </div>

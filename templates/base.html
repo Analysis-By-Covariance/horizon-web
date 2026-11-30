@@ -20,7 +20,7 @@
   </script>
 </head>
 {# Every HTMX request carries the CSRF token. #}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="{% block kelas %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% block navbar %}
   <nav>
     <a href="{% url 'home' %}">Horizon</a>
