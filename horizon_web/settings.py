@@ -225,7 +225,6 @@ if smtp_host:
         },
     }
 
-EMAIL_AKTIF = bool(smtp_host)
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="") or "webmaster@localhost"
 
 

@@ -7,6 +7,7 @@ class BinarConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self):
+        from . import signals  # noqa: F401
         from .roles import create_role_groups
 
         post_migrate.connect(create_role_groups, sender=self, dispatch_uid="binar.create_role_groups")

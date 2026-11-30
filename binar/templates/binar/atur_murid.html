@@ -14,8 +14,8 @@
   <div class="list">
     <h2>Akun</h2>
     <ul>
-      <li><div><b>Murid</b><span class="sub">Username: {{ murid.user.username }}</span></div><div class="do"><form method="post">{% csrf_token %}<button class="aslink" name="aksi" value="sandi">Buat kata sandi baru</button></form></div></li>
-      <li><div><b>{{ murid.orang_tua }}</b><span class="sub">{{ murid.orang_tua.email }}</span>{% if belum_aktif %}<span class="state wait">Belum membuat kata sandi</span>{% else %}<span class="state ready">Akun aktif</span>{% endif %}</div>{% if belum_aktif %}<div class="do"><form method="post">{% csrf_token %}<button class="aslink" name="aksi" value="undang">Undang lagi</button></form></div>{% endif %}</li>
+      <li><div><b>Murid</b><span class="sub">{{ murid.login }}</span></div><div class="do"><form method="post">{% csrf_token %}<button class="aslink">Buat kata sandi baru</button></form></div></li>
+      <li><div><b>{{ murid.orang_tua }}</b><span class="sub">{{ murid.orang_tua.email }}</span>{% if belum_ganti %}<span class="state wait">Belum mengganti kata sandi</span>{% else %}<span class="state ready">Akun aktif</span>{% endif %}</div>{% if boleh_sandi %}<div class="do"><form method="post" action="{% url 'sandi_orang_tua' murid.orang_tua.pk %}">{% csrf_token %}<button class="aslink">Buat kata sandi baru</button></form></div>{% endif %}</li>
     </ul>
   </div>
   <div class="list">

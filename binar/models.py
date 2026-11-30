@@ -14,6 +14,39 @@ class GuruProfile(models.Model):
         return f"{self.user} ({self.sekolah})"
 
 
+class HubunganGuru(models.Model):
+    guru = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orang_tua_terhubung"
+    )
+    orang_tua = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guru_terhubung"
+    )
+
+    class Meta:
+        verbose_name_plural = "hubungan guru"
+        constraints = [
+            models.UniqueConstraint(fields=["guru", "orang_tua"], name="binar_hubungan_guru_unik")
+        ]
+
+    def __str__(self):
+        return f"{self.guru} - {self.orang_tua}"
+
+
+class SandiAwal(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sandi_awal"
+    )
+    guru = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sandi_awal_dibuat"
+    )
+
+    class Meta:
+        verbose_name_plural = "sandi awal"
+
+    def __str__(self):
+        return str(self.user)
+
+
 class Murid(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="murid"
@@ -46,6 +79,11 @@ class Murid(models.Model):
         today = timezone.localdate()
         born = self.tanggal_lahir
         return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+    @property
+    def login(self):
+        email = self.user.email
+        return self.user.username if email.endswith(".invalid") else email
 
     @property
     def disetujui(self):

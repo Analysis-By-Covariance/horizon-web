@@ -1,11 +1,12 @@
 from allauth.account.forms import SignupForm
 from django import forms
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import Group
-from django.core.validators import RegexValidator
 from django.db import transaction
 from django.utils import timezone
 
+from .layanan import orang_tua_guru
 from .models import GuruProfile
 from .roles import GURU, ORANG_TUA
 
@@ -51,24 +52,90 @@ class DaftarGuruForm(DataGuruForm, SignupForm):
         return user
 
 
-class TambahMuridForm(forms.Form):
-    nama_murid = forms.CharField(label="Nama murid", max_length=150)
+def sandi_field(label):
+    return forms.CharField(
+        label=label,
+        strip=False,
+        max_length=128,
+        widget=forms.PasswordInput(
+            render_value=False,
+            attrs={"autocomplete": "new-password", "placeholder": "Minimal 8 karakter"},
+        ),
+    )
+
+
+class AkunForm(forms.Form):
+    email = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"autocomplete": "off"}))
+    sandi = sandi_field("Kata sandi")
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data["email"])
+        if email.endswith(".invalid"):
+            raise forms.ValidationError("Email ini tidak bisa dipakai.")
+        self.pemilik = User.objects.filter(email=email).first()
+        if self.pemilik and not self.boleh_dipakai(self.pemilik):
+            raise forms.ValidationError("Email ini sudah dipakai akun lain.")
+        return email
+
+    def boleh_dipakai(self, user):
+        return False
+
+    def clean(self):
+        data = super().clean()
+        if data.get("sandi") and data.get("email") and self.pemilik is None:
+            try:
+                password_validation.validate_password(
+                    data["sandi"], User(email=data["email"], display_name=data.get("nama", ""))
+                )
+            except forms.ValidationError as error:
+                self.add_error("sandi", error)
+        return data
+
+
+class TambahOrangTuaForm(AkunForm):
+    nama = forms.CharField(label="Nama orang tua", max_length=150)
+
+    field_order = ["nama", "email", "sandi"]
+
+    def __init__(self, *args, guru, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.guru = guru
+        self.fields["sandi"].required = False
+
+    def boleh_dipakai(self, user):
+        return user.groups.filter(name=ORANG_TUA).exists()
+
+    def clean(self):
+        data = super().clean()
+        if data.get("email"):
+            if self.pemilik is None and not data.get("sandi"):
+                self.add_error("sandi", "Kata sandi wajib diisi untuk akun baru.")
+            elif self.pemilik and orang_tua_guru(self.guru).filter(pk=self.pemilik.pk).exists():
+                self.add_error("email", "Orang tua ini sudah ada di daftar Anda.")
+        return data
+
+
+class PilihOrangTua(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj} ({obj.email})"
+
+
+class TambahMuridForm(AkunForm):
+    orang_tua = PilihOrangTua(queryset=User.objects.none(), label="Orang tua", empty_label="Pilih orang tua")
+    nama = forms.CharField(label="Nama murid", max_length=150)
     kelas = forms.TypedChoiceField(
-        label="Kelas", coerce=int, choices=[(k, f"Kelas {k}") for k in range(1, 7)]
+        label="Kelas",
+        coerce=int,
+        choices=[("", "Pilih kelas")] + [(k, f"Kelas {k}") for k in range(1, 7)],
     )
     tanggal_lahir = forms.DateField(
-        label="Tanggal lahir murid", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+        label="Tanggal lahir", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
     )
-    username_murid = forms.CharField(
-        label="Username murid",
-        min_length=3,
-        max_length=30,
-        validators=[RegexValidator(r"^[a-z0-9._-]+$", "Pakai huruf, angka, titik, garis, tanpa spasi.")],
-        widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "Contoh: bima.sd1"}),
-    )
-    nama_orang_tua = forms.CharField(label="Nama orang tua", max_length=150)
-    email_orang_tua = forms.EmailField(label="Email orang tua")
     setuju = forms.BooleanField()
+
+    def __init__(self, *args, guru, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["orang_tua"].queryset = orang_tua_guru(guru)
 
     def clean_tanggal_lahir(self):
         lahir = self.cleaned_data["tanggal_lahir"]
@@ -78,20 +145,13 @@ class TambahMuridForm(forms.Form):
             raise forms.ValidationError("BINAR untuk murid SD, sekitar usia 6–12 tahun.")
         return lahir
 
-    def clean_username_murid(self):
-        username = self.cleaned_data["username_murid"]
-        if User.objects.filter(username__iexact=username).exists():
-            raise forms.ValidationError("Username ini sudah dipakai.")
-        return username
 
-    def clean_email_orang_tua(self):
-        email = User.objects.normalize_email(self.cleaned_data["email_orang_tua"])
-        if email.endswith(".invalid"):
-            raise forms.ValidationError("Email ini tidak bisa dipakai.")
-        user = User.objects.filter(email=email).first()
-        if user and not user.groups.filter(name=ORANG_TUA).exists():
-            raise forms.ValidationError("Email ini sudah dipakai akun lain.")
-        return email
+class GantiSandiForm(SetPasswordForm):
+    def clean_new_password1(self):
+        sandi = self.cleaned_data["new_password1"]
+        if self.user.check_password(sandi):
+            raise forms.ValidationError("Pakai kata sandi yang berbeda dari kata sandi guru.")
+        return sandi
 
 
 class PersetujuanForm(forms.Form):

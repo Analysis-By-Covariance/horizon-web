@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -166,87 +165,188 @@ class SaranTests(TestCase):
         self.assertEqual(len(kode), len(set(kode)))
 
 
-class TambahMuridTests(TestCase):
+class TambahTests(TestCase):
+    SANDI_MURID = "Bintang-biru-71"
+    SANDI_ORTU = "Pelangi-sore-82"
+    BARU = {"new_password1": "Sandi-baru-93", "new_password2": "Sandi-baru-93"}
+
     def setUp(self):
         self.guru = user("guru", GURU)
         self.client.force_login(self.guru)
 
-    def data(self, **extra):
+    def data_ortu(self, **extra):
+        return {"nama": "Pak Adi", "email": "Adi@Example.com", "sandi": self.SANDI_ORTU, **extra}
+
+    def data_murid(self, ortu=None, **extra):
         return {
-            "nama_murid": "Bima", "kelas": "2", "tanggal_lahir": lahir(8).isoformat(), "username_murid": "bima.1",
-            "nama_orang_tua": "Pak Adi", "email_orang_tua": "Adi@Example.com", "setuju": "on", **extra,
+            "orang_tua": ortu.pk if ortu else "", "nama": "Bima", "kelas": "2", "tanggal_lahir": lahir(8).isoformat(),
+            "email": "Bima@Example.com", "sandi": self.SANDI_MURID, "setuju": "on", **extra,
         }
 
-    def tambah(self, **extra):
-        return self.client.post(reverse("tambah_murid"), self.data(**extra), follow=True)
+    def ortu(self, **extra):
+        resp = self.client.post(reverse("tambah_orang_tua"), self.data_ortu(**extra), follow=True)
+        return resp, User.objects.filter(email=User.objects.normalize_email(self.data_ortu(**extra)["email"])).first()
 
-    def test_creates_accounts_and_child_can_log_in(self):
-        resp = self.tambah()
-        m = Murid.objects.get()
-        self.assertEqual((m.guru, m.orang_tua.email), (self.guru, "adi@example.com"))
-        self.assertTrue(m.disetujui_guru)
-        self.assertFalse(m.disetujui)
-        sandi = resp.context["akun"]["sandi"]
-        self.assertContains(resp, sandi)
+    def murid(self, ortu, **extra):
+        return self.client.post(reverse("tambah_murid"), self.data_murid(ortu, **extra), follow=True)
+
+    def masuk(self, email, sandi):
+        self.client.post(reverse("account_logout"))
+        return self.client.post(
+            reverse("account_login"), {"login": email, "password": sandi, "next": reverse("halaman_saya")}, follow=True
+        )
+
+    def test_student_needs_parent_first(self):
+        resp = self.client.get(reverse("tambah"))
+        self.assertContains(resp, reverse("tambah_orang_tua"))
+        self.assertNotContains(resp, f'href="{reverse("tambah_murid")}"')
+        self.assertRedirects(self.client.get(reverse("tambah_murid")), reverse("tambah"))
+        lain = user("lain", ORANG_TUA)
+        self.assertRedirects(self.client.post(reverse("tambah_murid"), self.data_murid(lain)), reverse("tambah"))
+        self.assertFalse(Murid.objects.exists())
+
+        self.ortu()
+        self.assertContains(self.client.get(reverse("tambah")), f'href="{reverse("tambah_murid")}"')
+        self.assertEqual(self.client.get(reverse("tambah_murid")).status_code, 200)
+        for pilihan in (None, lain):
+            resp = self.client.post(reverse("tambah_murid"), self.data_murid(pilihan))
+            self.assertIn("orang_tua", resp.context["form"].errors)
+        self.assertFalse(Murid.objects.exists())
+
+    def test_parent_then_student(self):
+        resp, ortu = self.ortu()
+        self.assertContains(resp, "adi@example.com")
+        self.assertContains(resp, f"{reverse('tambah_murid')}?orang_tua={ortu.pk}")
+        self.assertNotContains(resp, self.SANDI_ORTU)
+        self.assertContains(self.client.get(reverse("guru")), "Belum ada murid</span>")
+        resp = self.client.get(reverse("tambah_murid"), {"orang_tua": ortu.pk})
+        self.assertContains(resp, f'<option value="{ortu.pk}" selected>')
+
+        resp = self.murid(ortu)
+        self.assertContains(resp, "bima@example.com")
+        self.assertNotContains(resp, self.SANDI_MURID)
         self.assertRedirects(self.client.get(reverse("akun_baru")), reverse("guru"))
-        self.client.post(reverse("account_logout"))
-        self.client.post(reverse("account_login"), {"login": "bima.1", "password": sandi})
-        self.assertRedirects(self.client.get(reverse("halaman_saya")), reverse("murid"))
-        self.assertContains(self.client.get(reverse("murid")), "Tunggu, ya")
-
-    @override_settings(EMAIL_AKTIF=False)
-    def test_parent_link_sets_password(self):
-        resp = self.tambah()
-        tautan = resp.context["akun"]["tautan"]
-        self.client.post(reverse("account_logout"))
-        form = self.client.get(tautan, follow=True)
-        self.assertEqual(form.status_code, 200)
-        resp = self.client.post(form.request["PATH_INFO"], {"password1": PASSWORD, "password2": PASSWORD})
-        self.assertEqual(resp.status_code, 302)
-        self.assertEqual(int(self.client.session["_auth_user_id"]), Murid.objects.get().orang_tua_id)
-        self.assertRedirects(self.client.get(reverse("halaman_saya")), reverse("orang_tua"))
-
-    @override_settings(EMAIL_AKTIF=True)
-    def test_parent_email_and_no_link_shown(self):
-        resp = self.tambah()
-        self.assertNotIn("tautan", resp.context["akun"])
-        self.assertEqual(mail.outbox[0].to, ["adi@example.com"])
-
-    def test_active_parent_never_gets_link(self):
-        user("adi", ORANG_TUA)
-        resp = self.tambah()
-        self.assertEqual(resp.context["akun"]["jenis"], "aktif")
         m = Murid.objects.get()
-        resp = self.client.post(reverse("atur_murid", args=[m.pk]), {"aksi": "undang"}, follow=True)
-        self.assertNotIn("tautan", resp.context["akun"])
-        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual((m.guru, m.orang_tua, m.disetujui), (self.guru, ortu, False))
+        self.assertNotContains(self.client.get(reverse("guru")), "Belum ada murid</span>")
+        self.assertRedirects(self.masuk("bima@example.com", self.SANDI_MURID), reverse("murid"))
 
-    def test_two_children_share_parent(self):
-        self.tambah()
-        self.tambah(username_murid="sari", nama_murid="Sari")
-        self.assertEqual(Murid.objects.values("orang_tua").distinct().count(), 1)
-        self.assertEqual(Murid.objects.count(), 2)
+    def test_bad_initial_parent_is_ignored(self):
+        self.ortu()
+        for x in ("abc", "99999", ""):
+            self.assertEqual(self.client.get(reverse("tambah_murid"), {"orang_tua": x}).status_code, 200)
 
-    def test_invalid_input(self):
+    def test_other_teacher_list_is_separate(self):
+        _, ortu = self.ortu()
+        self.client.force_login(user("guru2", GURU))
+        self.assertNotContains(self.client.get(reverse("guru")), "adi@example.com")
+        self.assertRedirects(self.client.get(reverse("tambah_murid")), reverse("tambah"))
+        self.assertEqual(self.client.post(reverse("sandi_orang_tua", args=[ortu.pk])).status_code, 404)
+
+    def test_existing_parent_is_linked_without_new_password(self):
+        ortu = user("adi", ORANG_TUA)
+        resp, _ = self.ortu(sandi="")
+        self.assertContains(resp, "sudah punya akun")
+        ortu.refresh_from_db()
+        self.assertTrue(ortu.check_password(PASSWORD))
+        self.murid(ortu)
+        self.murid(ortu, email="sari@example.com", nama="Sari")
+        self.assertEqual(Murid.objects.filter(orang_tua=ortu).count(), 2)
+        resp, _ = self.ortu(sandi="")
+        self.assertIn("email", resp.context["form"].errors)
+        self.assertEqual(self.client.post(reverse("sandi_orang_tua", args=[ortu.pk])).status_code, 403)
+
+    def test_parent_must_change_password_before_anything(self):
+        _, ortu = self.ortu()
+        self.murid(ortu)
+        m = Murid.objects.get()
+        self.assertRedirects(self.masuk("adi@example.com", self.SANDI_ORTU), reverse("ganti_sandi"))
+        perjanjian = reverse("perjanjian", args=[m.pk])
+        for url in (perjanjian, reverse("orang_tua"), reverse("skrining", args=[m.pk])):
+            self.assertRedirects(self.client.get(url), reverse("ganti_sandi"))
+        self.client.post(perjanjian, {"aksi": "simpan", "setuju": "on"})
+        m.refresh_from_db()
+        self.assertFalse(m.disetujui)
+        ganti = reverse("ganti_sandi")
+        for a, b in [(self.SANDI_ORTU, self.SANDI_ORTU), ("12345678", "12345678"), ("Sandi-baru-93", "lain")]:
+            resp = self.client.post(ganti, {"new_password1": a, "new_password2": b})
+            self.assertTrue(resp.context["form"].errors)
+        self.assertRedirects(self.client.post(ganti, self.BARU, follow=True), reverse("orang_tua"))
+        self.assertRedirects(self.client.post(perjanjian, {"aksi": "simpan", "setuju": "on"}), reverse("orang_tua"))
+        self.assertRedirects(self.masuk("adi@example.com", "Sandi-baru-93"), reverse("orang_tua"))
+
+    def test_change_through_account_page_also_counts(self):
+        self.ortu()
+        self.masuk("adi@example.com", self.SANDI_ORTU)
+        self.client.post(reverse("account_change_password"), {
+            "oldpassword": self.SANDI_ORTU, "password1": "Sandi-baru-93", "password2": "Sandi-baru-93",
+        })
+        self.assertEqual(self.client.get(reverse("orang_tua")).status_code, 200)
+
+    def test_teacher_resets_only_until_parent_changes(self):
+        _, ortu = self.ortu()
+        url = reverse("sandi_orang_tua", args=[ortu.pk])
+        self.assertContains(self.client.get(reverse("guru")), url)
+        baru = self.client.post(url, follow=True).context["akun"]["sandi"]
+        self.assertRedirects(self.masuk("adi@example.com", baru), reverse("ganti_sandi"))
+        self.client.post(reverse("ganti_sandi"), self.BARU)
+        self.client.force_login(self.guru)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("guru")), url)
+
+    def test_linked_teacher_cannot_reset_parent_of_other(self):
+        _, ortu = self.ortu()
+        self.client.force_login(user("guru2", GURU))
+        self.ortu(sandi="")
+        self.assertEqual(self.client.post(reverse("sandi_orang_tua", args=[ortu.pk])).status_code, 403)
+
+    def test_invalid_parent(self):
         for extra, field in [
-            ({"username_murid": "guru"}, "username_murid"), ({"username_murid": "A b"}, "username_murid"),
-            ({"email_orang_tua": "guru@example.com"}, "email_orang_tua"), ({"email_orang_tua": "x@murid.invalid"}, "email_orang_tua"),
-            ({"tanggal_lahir": lahir(30).isoformat()}, "tanggal_lahir"), ({"kelas": "7"}, "kelas"), ({"setuju": ""}, "setuju"),
+            ({"email": "guru@example.com"}, "email"), ({"email": "bukan"}, "email"), ({"email": "x@murid.invalid"}, "email"),
+            ({"sandi": ""}, "sandi"), ({"sandi": "password"}, "sandi"), ({"nama": ""}, "nama"),
         ]:
             with self.subTest(str(extra)):
-                self.assertIn(field, self.client.post(reverse("tambah_murid"), self.data(**extra)).context["form"].errors)
+                resp = self.client.post(reverse("tambah_orang_tua"), self.data_ortu(**extra))
+                self.assertIn(field, resp.context["form"].errors)
+                self.assertNotContains(resp, self.SANDI_ORTU)
+        self.assertFalse(User.objects.filter(email="adi@example.com").exists())
+
+    def test_invalid_student(self):
+        _, ortu = self.ortu()
+        for extra, field in [
+            ({"email": "guru@example.com"}, "email"), ({"email": "adi@example.com"}, "email"), ({"email": "x@murid.invalid"}, "email"),
+            ({"sandi": "123"}, "sandi"), ({"sandi": ""}, "sandi"), ({"tanggal_lahir": lahir(30).isoformat()}, "tanggal_lahir"),
+            ({"kelas": "7"}, "kelas"), ({"kelas": ""}, "kelas"), ({"setuju": ""}, "setuju"),
+        ]:
+            with self.subTest(str(extra)):
+                resp = self.client.post(reverse("tambah_murid"), self.data_murid(ortu, **extra))
+                self.assertIn(field, resp.context["form"].errors)
+                self.assertNotContains(resp, self.SANDI_MURID)
         self.assertFalse(Murid.objects.exists())
 
     def test_new_child_password(self):
-        self.tambah()
+        _, ortu = self.ortu()
+        self.murid(ortu)
         m = Murid.objects.get()
-        resp = self.client.post(reverse("atur_murid", args=[m.pk]), {"aksi": "sandi"}, follow=True)
+        resp = self.client.post(reverse("atur_murid", args=[m.pk]), follow=True)
         m.user.refresh_from_db()
         self.assertTrue(m.user.check_password(resp.context["akun"]["sandi"]))
 
-    def test_child_default_name_is_escaped(self):
-        self.tambah(nama_murid="<script>x</script>")
+    def test_names_are_escaped(self):
+        _, ortu = self.ortu(nama="<script>y</script>")
+        self.assertNotContains(self.client.get(reverse("guru")), "<script>y")
+        self.assertNotContains(self.client.get(reverse("tambah_murid")), "<script>y")
+        self.murid(ortu, nama="<script>x</script>")
         self.assertNotContains(self.client.get(reverse("guru")), "<script>x")
+
+    def test_other_roles_are_rejected(self):
+        for name, group in [("ortu", ORANG_TUA), ("anak", MURID)]:
+            self.client.force_login(user(name, group))
+            for page in ("tambah", "tambah_orang_tua", "tambah_murid"):
+                self.assertEqual(self.client.get(reverse(page)).status_code, 403)
+        self.client.logout()
+        for page in ("tambah", "tambah_orang_tua", "tambah_murid"):
+            self.assertRedirects(self.client.get(reverse(page)), f"{reverse('account_login')}?next={reverse(page)}")
 
 
 class PerjanjianTests(TestCase):
@@ -426,15 +526,15 @@ class AksesHalamanTests(TestCase):
 
     def test_lists_do_not_grow_queries(self):
         self.client.force_login(self.guru)
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(7):
             self.client.get(reverse("guru"))
         for i in range(4):
             murid(self.guru, self.ortu, f"anak{i}")
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(7):
             self.client.get(reverse("guru"))
 
     def test_no_dead_links_except_social_media(self):
-        halaman = {self.guru: ["guru", "tambah_murid"], self.ortu: ["orang_tua", "profil_guru"], self.m.user: ["murid"]}
+        halaman = {self.guru: ["guru", "tambah", "tambah_orang_tua", "tambah_murid"], self.ortu: ["orang_tua", "profil_guru"], self.m.user: ["murid"]}
         for u, names in halaman.items():
             self.client.force_login(u)
             for name in names + ["home", "faq", "cara_kerja", "legal"]:

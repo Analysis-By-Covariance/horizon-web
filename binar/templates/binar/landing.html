@@ -11,7 +11,7 @@
     <a class="btn" href="{% url 'demo' %}">Ayo mulai</a>
     <p class="note">Demo tanpa akun. Hasil skrining bukan diagnosis medis.</p>
   </div>
-  <div class="demo"><img src="{% static 'binar/video-demo.webp' %}" alt="Bima, 8 tahun, menoleh ke jendela saat duduk di kelas bersama temannya" width="1920" height="1080"></div>
+  {% include "binar/partials/video.html" %}
 </section>
 
 <section class="block" id="masalah"><div class="wrap">
@@ -89,4 +89,4 @@
   <a class="link" href="{% url 'faq' %}">Lihat semua pertanyaan</a>
 </div></section>
 {% endblock %}
-{% block page_js %}<script src="{% static 'binar/landing_page.js' %}"></script>{% endblock %}
+{% block page_js %}<script src="{% static 'binar/video.js' %}"></script><script src="{% static 'binar/landing_page.js' %}"></script>{% endblock %}

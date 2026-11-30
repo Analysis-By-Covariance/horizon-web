@@ -2,7 +2,7 @@
 {% block head_title %}Profil - BINAR{% endblock %}
 {% block content %}
   <h1>Profil</h1>
-  <p>{{ user.username }}{% if not user.murid %} · {{ user.email }}{% endif %}</p>
+  <p>{{ user.username }}{% if user.email|slice:'-8:' != '.invalid' %} · {{ user.email }}{% endif %}</p>
   <p>{% if not user.murid %}<a class="link" href="{% url 'socialaccount_connections' %}">Hubungkan akun</a> · {% endif %}<a class="link" href="{% url 'account_change_password' %}">Ganti kata sandi</a></p>
   {% include "accounts/partials/profile_form.html" %}
 {% endblock %}

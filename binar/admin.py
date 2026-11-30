@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import GuruProfile, HasilAspek, Murid, Skrining
+from .models import GuruProfile, HasilAspek, HubunganGuru, Murid, SandiAwal, Skrining
 
 
 @admin.register(GuruProfile)
@@ -34,3 +34,18 @@ class SkriningAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(SandiAwal)
+class SandiAwalAdmin(admin.ModelAdmin):
+    list_display = ("user", "guru")
+    readonly_fields = ("user", "guru")
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(HubunganGuru)
+class HubunganGuruAdmin(admin.ModelAdmin):
+    list_display = ("guru", "orang_tua")
+    autocomplete_fields = ("guru", "orang_tua")

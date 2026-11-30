@@ -6,7 +6,7 @@
 <section class="page-head" id="judul"><div class="wrap">
   <h1>Game singkat. Catatan yang jelas.</h1>
   <p>Anak bermain sendiri, sesuai kecepatannya.</p>
-  <div class="demo"><img src="{% static 'binar/video-demo.webp' %}" alt="Bima, 8 tahun, menoleh ke jendela saat duduk di kelas bersama temannya" width="1920" height="1080"></div>
+  {% include "binar/partials/video.html" %}
 </div></section>
 
 <section class="block" id="kegiatan"><div class="wrap">
@@ -44,3 +44,4 @@
   </div>
 </div></section>
 {% endblock %}
+{% block page_js %}<script src="{% static 'binar/video.js' %}"></script>{% endblock %}

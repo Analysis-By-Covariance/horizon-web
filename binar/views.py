@@ -1,6 +1,7 @@
 import json
 
 from allauth.account.views import SignupView
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -12,11 +13,18 @@ from django.utils import timezone
 from django.views.generic import FormView, TemplateView, View
 
 from . import layanan, saran
-from .forms import DaftarGuruForm, DataGuruForm, PersetujuanForm, TambahMuridForm
-from .mixins import RoleRequiredMixin
-from .models import HasilAspek, Murid
+from .forms import (
+    DaftarGuruForm,
+    DataGuruForm,
+    GantiSandiForm,
+    PersetujuanForm,
+    TambahMuridForm,
+    TambahOrangTuaForm,
+)
+from .mixins import RoleRequiredMixin, SandiSendiriMixin
+from .models import HasilAspek, Murid, SandiAwal
 from .penilaian import DataTidakValid
-from .roles import GURU, MURID, ORANG_TUA, landing_url, needs_teacher_data
+from .roles import GURU, MURID, ORANG_TUA, has_role, landing_url, needs_teacher_data
 
 
 class MasukView(TemplateView):
@@ -31,6 +39,27 @@ class MasukView(TemplateView):
 class HalamanSayaView(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         return redirect(landing_url(request.user))
+
+
+class GantiSandiView(LoginRequiredMixin, FormView):
+    template_name = "binar/ganti_sandi.html"
+    form_class = GantiSandiForm
+    success_url = reverse_lazy("halaman_saya")
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not layanan.belum_ganti(request.user):
+            return redirect("halaman_saya")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "user": self.request.user}
+
+    @transaction.atomic
+    def form_valid(self, form):
+        user = form.save()
+        SandiAwal.objects.filter(user=user).delete()
+        update_session_auth_hash(self.request, user)
+        return super().form_valid(form)
 
 
 class DaftarGuruView(SignupView):
@@ -73,18 +102,82 @@ class GuruView(RoleRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         daftar = list(murid_lengkap().filter(guru=self.request.user))
-        return super().get_context_data(daftar=daftar, **kwargs)
+        punya = {m.orang_tua_id for m in daftar}
+        orang_tua = layanan.orang_tua_guru(self.request.user).select_related("sandi_awal")
+        return super().get_context_data(
+            daftar=daftar, tanpa_murid=[o for o in orang_tua if o.pk not in punya], **kwargs
+        )
 
 
-class TambahMuridView(RoleRequiredMixin, FormView):
-    template_name = "binar/tambah_murid.html"
-    form_class = TambahMuridForm
+class TambahView(RoleRequiredMixin, TemplateView):
+    template_name = "binar/tambah.html"
     role = GURU
 
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            ada_orang_tua=layanan.orang_tua_guru(self.request.user).exists(), **kwargs
+        )
+
+
+class TambahAkunView(RoleRequiredMixin, FormView):
+    role = GURU
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "guru": self.request.user}
+
+    def selesai(self, **akun):
+        self.request.session["akun_baru"] = akun
+        return redirect("akun_baru")
+
+
+class TambahOrangTuaView(TambahAkunView):
+    template_name = "binar/tambah_orang_tua.html"
+    form_class = TambahOrangTuaForm
+
     def form_valid(self, form):
-        murid, sandi = layanan.tambah_murid(self.request.user, form.cleaned_data)
-        undangan = layanan.undang_orang_tua(self.request, murid.orang_tua)
-        self.request.session["akun_baru"] = {"murid": murid.pk, "sandi": sandi, **undangan}
+        orang_tua, baru = layanan.tambah_orang_tua(
+            self.request.user, form.cleaned_data, form.pemilik
+        )
+        return self.selesai(
+            jenis="orang_tua" if baru else "orang_tua_ada",
+            nama=str(orang_tua),
+            login=orang_tua.email,
+            orang_tua=orang_tua.pk,
+        )
+
+
+class TambahMuridView(TambahAkunView):
+    template_name = "binar/tambah_murid.html"
+    form_class = TambahMuridForm
+
+    def dispatch(self, request, *args, **kwargs):
+        if has_role(request.user, GURU) and not layanan.orang_tua_guru(request.user).exists():
+            return redirect("tambah")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        return {"orang_tua": self.request.GET.get("orang_tua")}
+
+    def form_valid(self, form):
+        murid = layanan.tambah_murid(self.request.user, form.cleaned_data)
+        return self.selesai(
+            jenis="murid", nama=murid.nama, login=murid.login, wali=str(murid.orang_tua)
+        )
+
+
+class SandiOrangTuaView(RoleRequiredMixin, View):
+    role = GURU
+
+    def post(self, request, *args, **kwargs):
+        orang_tua = get_object_or_404(layanan.orang_tua_guru(request.user), pk=kwargs["pk"])
+        if not layanan.boleh_buat_sandi(request.user, orang_tua):
+            raise PermissionDenied
+        request.session["akun_baru"] = {
+            "jenis": "sandi_orang_tua",
+            "nama": str(orang_tua),
+            "login": orang_tua.email,
+            "sandi": layanan.sandi_baru(orang_tua),
+        }
         return redirect("akun_baru")
 
 
@@ -101,19 +194,20 @@ class AturMuridView(MuridGuruMixin, TemplateView):
     def get_context_data(self, **kwargs):
         murid = self.get_murid()
         return super().get_context_data(
-            murid=murid, belum_aktif=layanan.belum_aktif(murid.orang_tua), **kwargs
+            murid=murid,
+            belum_ganti=layanan.belum_ganti(murid.orang_tua),
+            boleh_sandi=layanan.boleh_buat_sandi(self.request.user, murid.orang_tua),
+            **kwargs,
         )
 
     def post(self, request, *args, **kwargs):
         murid = self.get_murid()
-        akun = {"murid": murid.pk}
-        if request.POST.get("aksi") == "sandi":
-            akun["sandi"] = layanan.sandi_baru(murid)
-        elif request.POST.get("aksi") == "undang":
-            akun.update(layanan.undang_orang_tua(request, murid.orang_tua))
-        else:
-            return redirect("atur_murid", pk=murid.pk)
-        request.session["akun_baru"] = akun
+        request.session["akun_baru"] = {
+            "jenis": "sandi_murid",
+            "nama": murid.nama,
+            "login": murid.login,
+            "sandi": layanan.sandi_baru(murid.user),
+        }
         return redirect("akun_baru")
 
 
@@ -125,8 +219,7 @@ class AkunBaruView(RoleRequiredMixin, TemplateView):
         akun = request.session.pop("akun_baru", None)
         if not akun:
             return redirect("guru")
-        murid = get_object_or_404(murid_lengkap(), pk=akun["murid"], guru=request.user)
-        response = self.render_to_response(self.get_context_data(akun=akun, murid=murid))
+        response = self.render_to_response(self.get_context_data(akun=akun))
         response["Cache-Control"] = "no-store"
         return response
 
@@ -226,7 +319,7 @@ class ProfilGuruView(RoleRequiredMixin, TemplateView):
         )
 
 
-class PerjanjianView(LoginRequiredMixin, TemplateView):
+class PerjanjianView(SandiSendiriMixin, TemplateView):
     template_name = "binar/perjanjian.html"
 
     def get_murid(self):
@@ -271,7 +364,7 @@ class MuridView(RoleRequiredMixin, TemplateView):
         )
 
 
-class SkriningMixin(LoginRequiredMixin):
+class SkriningMixin(SandiSendiriMixin):
     def get_murid(self):
         user = self.request.user
         murid = get_object_or_404(

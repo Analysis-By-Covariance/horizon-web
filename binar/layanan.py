@@ -1,17 +1,14 @@
 import secrets
 
-from allauth.account.forms import ResetPasswordForm, default_token_generator
-from allauth.account.utils import user_pk_to_url_str
 from allauth.utils import generate_unique_username
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db import transaction
-from django.urls import reverse
+from django.db.models import Q
 from django.utils import timezone
 
 from . import penilaian, saran
-from .models import HasilAspek, Murid, Skrining
+from .models import HasilAspek, HubunganGuru, Murid, SandiAwal, Skrining
 from .roles import MURID, ORANG_TUA
 
 User = get_user_model()
@@ -22,68 +19,73 @@ KATA = [
 ]
 
 
-def sandi_murid():
+def sandi_acak():
     return f"{secrets.choice(KATA)}-{secrets.choice(KATA)}-{secrets.randbelow(9000) + 1000}"
-
-
-def sandi_baru(murid):
-    sandi = sandi_murid()
-    murid.user.set_password(sandi)
-    murid.user.save(update_fields=["password"])
-    return sandi
 
 
 def _grup(user, nama):
     user.groups.add(Group.objects.get_or_create(name=nama)[0])
 
 
-def belum_aktif(user):
-    return not user.has_usable_password() and not user.socialaccount_set.exists()
+def _buat_akun(email, nama, sandi, grup):
+    user = User.objects.create_user(
+        generate_unique_username([email.split("@")[0], nama, "akun"]),
+        email,
+        sandi,
+        display_name=nama,
+    )
+    _grup(user, grup)
+    return user
+
+
+def sandi_baru(user):
+    sandi = sandi_acak()
+    user.set_password(sandi)
+    user.save(update_fields=["password"])
+    return sandi
+
+
+def belum_ganti(user):
+    return SandiAwal.objects.filter(user=user).exists()
+
+
+def boleh_buat_sandi(guru, orang_tua):
+    return SandiAwal.objects.filter(user=orang_tua, guru=guru).exists()
+
+
+def orang_tua_guru(guru):
+    return (
+        User.objects.filter(groups__name=ORANG_TUA)
+        .filter(
+            Q(pk__in=HubunganGuru.objects.filter(guru=guru).values("orang_tua"))
+            | Q(pk__in=Murid.objects.filter(guru=guru).values("orang_tua"))
+        )
+        .order_by("display_name", "pk")
+    )
+
+
+@transaction.atomic
+def tambah_orang_tua(guru, data, orang_tua=None):
+    baru = orang_tua is None
+    if baru:
+        orang_tua = _buat_akun(data["email"], data["nama"], data["sandi"], ORANG_TUA)
+        SandiAwal.objects.create(user=orang_tua, guru=guru)
+    HubunganGuru.objects.get_or_create(guru=guru, orang_tua=orang_tua)
+    return orang_tua, baru
 
 
 @transaction.atomic
 def tambah_murid(guru, data):
-    orang_tua = User.objects.filter(email=User.objects.normalize_email(data["email_orang_tua"])).first()
-    if orang_tua is None:
-        email = data["email_orang_tua"]
-        orang_tua = User(
-            username=generate_unique_username([email, data["nama_orang_tua"], "orangtua"]),
-            email=email,
-            display_name=data["nama_orang_tua"],
-        )
-        orang_tua.set_unusable_password()
-        orang_tua.save()
-        _grup(orang_tua, ORANG_TUA)
-    username = data["username_murid"]
-    sandi = sandi_murid()
-    akun = User.objects.create_user(
-        username, f"{username}@murid.invalid", sandi, display_name=data["nama_murid"]
-    )
-    _grup(akun, MURID)
-    murid = Murid.objects.create(
+    akun = _buat_akun(data["email"], data["nama"], data["sandi"], MURID)
+    return Murid.objects.create(
         user=akun,
         guru=guru,
-        orang_tua=orang_tua,
-        nama=data["nama_murid"],
+        orang_tua=data["orang_tua"],
+        nama=data["nama"],
         tanggal_lahir=data["tanggal_lahir"],
         kelas=data["kelas"],
         disetujui_guru=timezone.now(),
     )
-    return murid, sandi
-
-
-def undang_orang_tua(request, user):
-    if not belum_aktif(user):
-        return {"jenis": "aktif"}
-    if settings.EMAIL_AKTIF:
-        form = ResetPasswordForm({"email": user.email})
-        if form.is_valid():
-            form.save(request)
-        return {"jenis": "email"}
-    key = f"{user_pk_to_url_str(user)}-{default_token_generator.make_token(user)}"
-    uid, token = key.split("-", 1)
-    path = reverse("account_reset_password_from_key", kwargs={"uidb36": uid, "key": token})
-    return {"jenis": "tautan", "tautan": request.build_absolute_uri(path)}
 
 
 def simpan_skrining(murid, isi):
