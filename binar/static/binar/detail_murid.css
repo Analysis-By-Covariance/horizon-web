@@ -1,0 +1,14 @@
+.summary { border:1px solid var(--line); border-top:2px solid var(--ink); background:var(--soft); padding:28px; }
+.summary b { font-size:17px; }
+.summary p + p { margin-top:8px; color:var(--mid); }
+.aspects { border:1px solid var(--line); }
+.aspects details + details { border-top:1px solid var(--fill); }
+.aspects summary { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:20px 28px; cursor:pointer; list-style:none; }
+.aspects summary::-webkit-details-marker { display:none; }
+.aspects summary::after { content:"Detail"; font-size:15px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.aspects details[open] summary::after { content:"Tutup"; }
+.aspects b { display:block; font-size:17px; line-height:1.3; }
+.aspects p { max-width:760px; padding:0 28px 24px; color:var(--mid); }
+.tips li { align-items:flex-start; }
+.tips li b { flex:none; width:160px; line-height:1.55; }
+.tips li p + p { margin-top:6px; }

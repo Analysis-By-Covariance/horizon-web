@@ -1,0 +1,8 @@
+{% extends "binar/base.html" %}
+{% block head_title %}Akun belum terhubung - BINAR{% endblock %}
+{% block content %}
+<h1>Akun belum terhubung</h1>
+<p>Email akun {{ account.get_provider.name }} ini tidak bisa dipakai untuk membuat akun baru, biasanya karena sudah terdaftar di BINAR.</p>
+<p>Masuk dengan kata sandi, lalu hubungkan {{ account.get_provider.name }} lewat halaman profil.</p>
+<p><a class="link" href="{% url 'account_login' %}">Masuk dengan kata sandi</a></p>
+{% endblock %}

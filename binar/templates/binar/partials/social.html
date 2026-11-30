@@ -1,0 +1,9 @@
+{% load socialaccount %}
+{% get_providers as socialaccount_providers %}
+{% url 'halaman_saya' as halaman_saya %}
+{% for provider in socialaccount_providers %}
+<form class="social" method="post" action="{% provider_login_url provider process='login' next=redirect_field_value|default:halaman_saya %}">
+  {% csrf_token %}
+  <button class="btn outline" type="submit">{{ aksi }} dengan {{ provider.name }}</button>
+</form>
+{% endfor %}

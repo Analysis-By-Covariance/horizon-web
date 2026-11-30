@@ -1,0 +1,52 @@
+{% extends "binar/base.html" %}
+{% load static %}
+{% block head_title %}Murid {{ nomor }} - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'binar/guru.css' %}"><link rel="stylesheet" href="{% static 'binar/detail_murid.css' %}">{% endblock %}
+{% block navbar %}{% include "binar/partials/header_detail.html" %}{% endblock %}
+{% block body %}
+<section class="hero" id="hero"><div class="wrap">
+  <div class="text">
+    <h1>Murid {{ nomor }}</h1>
+    <p class="lead">8 tahun, Kelas 2. Skrining terakhir 24 November 2026.</p>
+    <div class="actions"><a class="btn" href="#">Unduh hasil</a><a class="btn" href="#">Hubungi orang tua</a></div>
+  </div>
+  <div class="list">
+    <h2>Ringkasan</h2>
+    <div class="summary">
+      <p><b>Dua aspek perlu perhatian: Perhatian dan Memori.</b></p>
+      <p>Hasil ini bukan diagnosis. Bicarakan dengan psikolog atau dokter untuk pemeriksaan lebih lanjut.</p>
+    </div>
+  </div>
+  <div class="list">
+    <h2>Hasil per aspek</h2>
+    <div class="aspects">
+      <details><summary><span><b>Perhatian</b><span class="state ready">Perlu perhatian</span></span></summary><p>Anak diminta menekan tombol hanya saat gambar tertentu muncul. Beberapa gambar terlewat, terutama menjelang akhir game. Anak mungkin lebih cepat kehilangan fokus pada tugas yang panjang.</p></details>
+      <details><summary><span><b>Kontrol impuls</b><span class="state">Sesuai usia</span></span></summary><p>Anak diminta menahan diri saat tanda berhenti muncul. Anak dapat menunggu di sebagian besar giliran.</p></details>
+      <details><summary><span><b>Memori</b><span class="state ready">Perlu perhatian</span></span></summary><p>Anak diminta mengingat dan mengulang urutan. Urutan pendek dapat diulang, tetapi urutan yang lebih panjang belum. Anak mungkin kesulitan mengingat beberapa instruksi sekaligus.</p></details>
+      <details><summary><span><b>Gerak tubuh</b><span class="state wait">Tidak dinilai</span></span></summary><p>Orang tua tidak mengizinkan kamera, jadi aspek ini tidak dinilai. Ini tidak memengaruhi hasil aspek lain.</p></details>
+    </div>
+  </div>
+  <div class="list tips">
+    <h2>Saran di kelas</h2>
+    <ul>
+      <li><b>Perhatian</b><div><p>Beri satu instruksi pendek setiap kali.</p><p>Bagi tugas panjang menjadi beberapa bagian kecil.</p></div></li>
+      <li><b>Memori</b><div><p>Tulis langkah tugas di papan.</p><p>Minta murid mengulang instruksi dengan kata-katanya sendiri.</p></div></li>
+    </ul>
+  </div>
+  <div class="list">
+    <h2>Riwayat skrining</h2>
+    <ul>
+      <li><div><b>24 November 2026</b><span class="state ready">Selesai</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
+      <li><div><b>10 Agustus 2026</b><span class="state ready">Selesai</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
+    </ul>
+  </div>
+  <div class="list">
+    <h2>Perjanjian dan izin</h2>
+    <ul>
+      <li><div><b>Perjanjian</b><span class="state ready">Disetujui semua</span></div><div class="do"><a class="link" href="#">Lihat</a></div></li>
+      <li><div><b>Izin kamera</b><span class="state">Tidak diizinkan</span></div></li>
+    </ul>
+    <p class="eg">Contoh tampilan</p>
+  </div>
+</div></section>
+{% endblock %}

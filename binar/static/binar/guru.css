@@ -8,7 +8,7 @@ main { flex:1; display:grid; }
 .hero .text { text-align:center; }
 .hero h1 { font-size:48px; }
 .hero p.lead { max-width:620px; margin:16px auto 0; font-size:18px; color:var(--mid); text-wrap:balance; }
-.actions { display:inline-grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-top:36px; }
+.actions { display:inline-grid; grid-template-columns:repeat(2, 1fr); gap:16px; margin-top:36px; }
 .actions .btn { padding-left:28px; padding-right:28px; }
 .list { margin-top:64px; }
 .list h2 { font-size:24px; margin-bottom:16px; }

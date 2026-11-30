@@ -1,6 +1,6 @@
 <footer><div class="wrap">
   <div class="links">
-    <div><a class="logo" href="{% url 'home' %}"><span class="ph"></span>BINAR</a><p>Skrining dan rekomendasi untuk anak ADHD usia SD di Indonesia, dalam satu tempat.</p></div>
+    <div><a class="logo" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}"><span class="ph"></span>BINAR</a><p>Skrining dan rekomendasi untuk anak ADHD usia SD di Indonesia, dalam satu tempat.</p></div>
     <div><h3>BINAR</h3><ul><li><a href="{% url 'cara_kerja' %}">Cara Kerja</a></li><li><a href="{% url 'faq' %}">FAQ</a></li></ul></div>
     <div><h3>Mulai</h3><ul><li><a href="#">Ayo mulai</a></li><li><a href="{% url 'masuk' %}">Masuk</a></li><li><a href="{% url 'daftar' %}">Daftar guru</a></li></ul></div>
     <div id="legal"><h3>Legal</h3><ul><li><a href="#">Disclaimer medis</a></li><li><a href="#">Kebijakan privasi</a></li><li><a href="#">Syarat &amp; ketentuan</a></li></ul></div>

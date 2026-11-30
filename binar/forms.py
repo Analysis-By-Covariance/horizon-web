@@ -7,7 +7,7 @@ from .models import GuruProfile
 from .roles import GURU
 
 
-class DaftarGuruForm(SignupForm):
+class DataGuruForm(forms.Form):
     nama = forms.CharField(
         label="Nama Anda", max_length=150, widget=forms.TextInput(attrs={"autocomplete": "name"})
     )
@@ -18,6 +18,16 @@ class DaftarGuruForm(SignupForm):
     )
     setuju = forms.BooleanField()
 
+    def save_guru(self, user):
+        user.display_name = self.cleaned_data["nama"]
+        user.save(update_fields=["display_name"])
+        GuruProfile.objects.update_or_create(
+            user=user, defaults={"sekolah": self.cleaned_data["sekolah"]}
+        )
+        user.groups.add(Group.objects.get_or_create(name=GURU)[0])
+
+
+class DaftarGuruForm(DataGuruForm, SignupForm):
     field_order = ["nama", "sekolah", "email", "password1", "setuju"]
 
     def __init__(self, *args, **kwargs):
@@ -32,8 +42,5 @@ class DaftarGuruForm(SignupForm):
     @transaction.atomic
     def save(self, request):
         user = super().save(request)
-        user.display_name = self.cleaned_data["nama"]
-        user.save(update_fields=["display_name"])
-        GuruProfile.objects.create(user=user, sekolah=self.cleaned_data["sekolah"])
-        user.groups.add(Group.objects.get_or_create(name=GURU)[0])
+        self.save_guru(user)
         return user

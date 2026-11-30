@@ -1,0 +1,6 @@
+<header>
+  <div class="wrap">
+    <a class="logo" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}"><span class="ph"></span>BINAR</a>
+    <nav aria-label="Navigasi utama"><form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="plain" type="submit">Logout</button></form><a class="profile name" href="{% url 'profile' %}">{{ user.display_name|default:user.username }}</a></nav>
+  </div>
+</header>

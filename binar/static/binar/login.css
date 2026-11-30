@@ -1,4 +1,4 @@
 main .wrap { width:560px; }
-form { grid-template-columns:1fr; }
+main form { grid-template-columns:1fr; }
 .have + .have { margin-top:8px; }
 h1 + form { margin-top:36px; }

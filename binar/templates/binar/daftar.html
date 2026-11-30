@@ -18,6 +18,7 @@
     {{ redirect_field }}
     <button class="btn" type="submit">Daftar</button>
   </form>
+  {% include "binar/partials/social.html" with aksi="Daftar" %}
   <p class="have">Sudah punya akun? <a class="link" href="{% url 'masuk' %}">Masuk</a></p>
 </div>
 {% endblock %}

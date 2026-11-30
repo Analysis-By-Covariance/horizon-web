@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="{% static 'binar/binar.css' %}">
   {% block page_css %}{% endblock %}
 {% endblock %}
-{% block navbar %}{% include "binar/partials/header_public.html" %}{% endblock %}
+{% block navbar %}{% if request.resolver_match.url_name == 'profile' %}{% include "binar/partials/header_detail.html" with kembali='halaman_saya' %}{% else %}{% include "binar/partials/header_public.html" %}{% endif %}{% endblock %}
 {% block body %}<div class="wrap page">{% block content %}{% endblock %}</div>{% endblock %}
 {% block extra_body %}
   {% block footer %}{% include "binar/partials/footer.html" %}{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "binar/base.html" %}
-{% load static socialaccount %}
+{% load static %}
 {% block head_title %}Masuk - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}"><link rel="stylesheet" href="{% static 'binar/login.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_back.html" %}{% endblock %}
@@ -16,10 +16,7 @@
     <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value|default:halaman_saya }}">
     <button class="btn" type="submit">Masuk</button>
   </form>
-  {% get_providers as socialaccount_providers %}
-  {% if socialaccount_providers %}
-  <p class="have">Atau masuk dengan {% for provider in socialaccount_providers %}<a class="link" href="{% provider_login_url provider process='login' next=redirect_field_value|default:halaman_saya %}">{{ provider.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-  {% endif %}
+  {% include "binar/partials/social.html" with aksi="Masuk" %}
   <p class="have"><a class="link" href="{% url 'account_reset_password' %}">Lupa kata sandi?</a></p>
   <p class="have">Guru belum punya akun? <a class="link" href="{% url 'daftar' %}">Daftar</a></p>
 </div>
