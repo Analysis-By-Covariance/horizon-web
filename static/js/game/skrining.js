@@ -146,20 +146,25 @@
   };
 
   /* ========================================================================
-     GAME 1: CARI BINTANG (GO / NO-GO — ATENSI & KONTROL IMPULS)
+     GAME 1: CARI BINTANG (GO / NO-GO — ANTI-SPAM, 1000ms + GRACE 300ms)
      ======================================================================== */
-  const satuStimulusG1 = async (bentuk, target, lama, jeda) => {
+  const satuStimulusG1 = async (bentuk, target, lama, jeda, graceMs = 300) => {
     for (;;) {
       await terlihat();
       const papan = layar.querySelector('.papan');
       const tombol = layar.querySelector('.tekan');
       let waktu = null;
+      let jumlahTekan = 0;
+      let kunciInput = false;
       let terganggu = false;
 
       papan.innerHTML = gambar(bentuk, target ? '' : 'lain');
       const mulai = performance.now();
 
       const tekan = () => {
+        if (kunciInput) return;
+        jumlahTekan += 1;
+        // Catat hanya tekanan pertama; tekanan ke-2 dst dihitung sebagai spam
         if (waktu !== null) return;
         waktu = Math.round(performance.now() - mulai);
         tombol.classList.add('aktif');
@@ -184,10 +189,16 @@
       document.addEventListener('keydown', kunci);
       document.addEventListener('visibilitychange', sembunyi);
 
+      const sisaJeda = Math.max(250, jeda - graceMs);
       try {
+        // 1. Gambar tampil selama 1000 ms
         await tunggu(tidur(lama));
+        // 2. Gambar menghilang, tapi jendela respons masih terbuka 300 ms (grace period)
         papan.innerHTML = '';
-        await tunggu(tidur(jeda));
+        await tunggu(tidur(graceMs));
+        // 3. Kunci input di sisa jeda kosong agar klik telat tidak nyasar
+        kunciInput = true;
+        await tunggu(tidur(sisaJeda));
       } finally {
         tombol.removeEventListener('pointerdown', sentuh);
         papan.removeEventListener('pointerdown', sentuh);
@@ -195,7 +206,7 @@
         document.removeEventListener('visibilitychange', sembunyi);
       }
 
-      if (!terganggu) return { target, waktu };
+      if (!terganggu) return { target, waktu, jumlahTekan };
     }
   };
 
@@ -216,16 +227,19 @@
   const gameCariBintang = async () => {
     const tombolCoba = tampil(
       'Cari <span class="gold-underline">bintang.</span>',
-      'Tekan tombol saat bintang muncul. Jangan tekan kalau yang muncul bukan bintang.',
+      'Tekan tombol satu kali saat bintang muncul. Jangan tekan kalau yang muncul bukan bintang.',
       `<div class="contoh">${gambar('bintang')}</div>`,
       'Coba dulu'
     );
     await klik(tombolCoba);
     diam();
 
-    // Latihan singkat 4 percobaan
+    // Latihan singkat 4 percobaan (maksimal 3x sesi latihan agar tidak terjebak loop)
     const latihan = ['bintang', 'bom', 'bintang', 'bom'];
+    let percobaanLatihan = 0;
+
     for (;;) {
+      percobaanLatihan += 1;
       layar.innerHTML = `
         <p class="petunjuk" aria-live="polite">Latihan dulu, ya</p>
         <div class="papan"></div>
@@ -233,16 +247,32 @@
       `;
       const pesan = layar.querySelector('.petunjuk');
       let benar = 0;
+      let pernahSpam = false;
+
       for (const b of latihan) {
-        const hasil = await satuStimulusG1(b, b === 'bintang', 1050, 650);
-        const ok = hasil.target === (hasil.waktu !== null);
+        const hasil = await satuStimulusG1(b, b === 'bintang', 1100, 750, 300);
+        const spam = hasil.jumlahTekan >= 2;
+        const ok = !spam && hasil.target === (hasil.waktu !== null);
         benar += ok ? 1 : 0;
-        pesan.textContent = ok ? 'Bagus!' : 'Tekan hanya saat bintang muncul.';
+
+        if (spam) {
+          pernahSpam = true;
+          pesan.textContent = 'Jangan ditekan berkali-kali, ya. Cukup tekan satu kali saat bintang muncul.';
+          await tunggu(tidur(950));
+        } else {
+          pesan.textContent = ok ? 'Bagus!' : 'Tekan hanya saat bintang muncul.';
+        }
       }
-      if (benar >= 3) break;
+
+      if (benar >= 3 || percobaanLatihan >= 3) break;
+
+      const pesanUlang = pernahSpam
+        ? 'Jangan menekan tombol berkali-kali secara asal. Tekan satu kali hanya saat bintang muncul.'
+        : 'Tekan tombol satu kali hanya saat bintang muncul.';
+
       const ulang = tampil(
         'Coba sekali lagi, ya.',
-        'Tekan tombol hanya saat bintang muncul.',
+        pesanUlang,
         `<div class="contoh">${gambar('bintang')}</div>`,
         'Ulangi latihan'
       );
@@ -257,8 +287,10 @@
       <button class="tekan" type="button">Tekan</button>
       <div class="maju"><i></i></div>
     `;
+    const pesanUtama = layar.querySelector('.petunjuk');
     const maju = layar.querySelector('.maju i');
-    const daftar = buatUrutanBintang(demo ? 6 : 40); // 18 demo atau 120 penuh (3 blok)
+    // Demo: 3 blok x 6 = 18 gambar | Full: 3 blok x 20 = 60 gambar (~2 menit)
+    const daftar = buatUrutanBintang(demo ? 6 : 20);
     const trial = [];
     data.game.perhatian = { trial, durasi: 0 };
 
@@ -270,10 +302,21 @@
         const res = await satuStimulusG1(
           item.bentuk,
           item.bentuk === 'bintang',
-          850,
-          650 + Math.floor(Math.random() * 250)
+          1000,
+          700 + Math.floor(Math.random() * 200),
+          300
         );
-        trial.push({ blok: item.blok, target: res.target, waktu: res.waktu });
+        if (res.jumlahTekan >= 2) {
+          pesanUtama.textContent = 'Pelan-pelan, tekan satu kali saja saat bintang muncul.';
+        } else {
+          pesanUtama.textContent = 'Tekan saat bintang muncul.';
+        }
+        trial.push({
+          blok: item.blok,
+          target: res.target,
+          waktu: res.waktu,
+          jumlahTekan: res.jumlahTekan,
+        });
         maju.style.width = `${(trial.length / daftar.length) * 100}%`;
       }
     } finally {
@@ -281,7 +324,7 @@
       data.game.perhatian.durasi = Math.round((performance.now() - mulai) / 1000);
     }
 
-    // Hitung statistik Game 1
+    // Hitung statistik Game 1 + deteksi sesi spam
     const stars = trial.filter((t) => t.target);
     const bombs = trial.filter((t) => !t.target);
 
@@ -295,6 +338,11 @@
     const validRTs = stars
       .filter((t) => t.waktu !== null && t.waktu >= 150)
       .map((t) => t.waktu);
+
+    const spamCount = trial.filter(
+      (t) => t.jumlahTekan >= 2 || (t.waktu !== null && t.waktu < 150)
+    ).length;
+    const sesiSpam = spamCount >= Math.ceil(trial.length * 0.4) || validRTs.length < 2;
 
     const meanRT = validRTs.length
       ? Math.round(validRTs.reduce((a, b) => a + b, 0) / validRTs.length)
@@ -321,12 +369,14 @@
       meanRT,
       b1Acc,
       b3Acc,
+      sesiSpam,
     };
 
-    const feedback =
-      cvRT <= 0.28 && commissionPct <= 25
-        ? 'Umpan Balik: Kecepatan reaksi anak stabil dan mampu menahan diri saat bukan bintang muncul.'
-        : 'Umpan Balik: Ritme fokus anak cenderung naik-turun di tengah tugas. Berikan jeda singkat setiap 5–10 menit saat belajar.';
+    const feedback = sesiSpam
+      ? 'Umpan Balik: Tombol ditekan terlalu cepat atau berkali-kali secara asal, sehingga pola fokus belum dapat dibaca akurat. Ulangi dan tekan satu kali saja saat bintang muncul.'
+      : cvRT <= 0.28 && commissionPct <= 25
+      ? 'Umpan Balik: Kecepatan reaksi anak stabil dan mampu menahan diri saat bukan bintang muncul.'
+      : 'Umpan Balik: Ritme fokus anak cenderung naik-turun di tengah tugas. Berikan jeda singkat setiap 5–10 menit saat belajar.';
 
     await tampilHasilGame({
       judul: 'Hasil Game 1: Cari Bintang',
@@ -334,9 +384,9 @@
       kartuList: [
         {
           label: 'VARIABILITAS REAKSI',
-          value: cvRT.toFixed(2),
-          tagText: cvRT <= 0.28 ? 'Konsisten' : 'Fluktuatif',
-          tagType: cvRT <= 0.28 ? 'ok' : 'warn',
+          value: sesiSpam ? '—' : cvRT.toFixed(2),
+          tagText: sesiSpam ? 'Perlu Diulang' : cvRT <= 0.28 ? 'Konsisten' : 'Fluktuatif',
+          tagType: sesiSpam ? 'warn' : cvRT <= 0.28 ? 'ok' : 'warn',
           tip: 'Simpangan baku waktu reaksi dibagi rata-rata RT (tekanan < 150 ms disaring). Mengukur kestabilan atensi.',
         },
         {
@@ -865,9 +915,9 @@
     const kartu4 = [
       kartuMetrikHTML({
         label: 'VARIABILITAS FOKUS',
-        value: g1 ? g1.cvRT.toFixed(2) : '—',
-        tagText: !g1 ? 'Dilewati' : g1.cvRT <= 0.28 ? 'Stabil' : 'Perlu Jeda Mikro',
-        tagType: !g1 ? 'neutral' : g1.cvRT <= 0.28 ? 'ok' : 'warn',
+        value: !g1 || g1.sesiSpam ? '—' : g1.cvRT.toFixed(2),
+        tagText: !g1 ? 'Dilewati' : g1.sesiSpam ? 'Perlu Diulang' : g1.cvRT <= 0.28 ? 'Stabil' : 'Perlu Jeda Mikro',
+        tagType: !g1 ? 'neutral' : g1.sesiSpam ? 'warn' : g1.cvRT <= 0.28 ? 'ok' : 'warn',
         tip: 'Koefisien variasi waktu reaksi pada Game 1 (Cari Bintang).',
       }),
       kartuMetrikHTML({
