@@ -124,7 +124,24 @@
     </div>
   `;
 
-  const tampilHasilGame = async ({ judul, feedback, kartuList, teksTombol }) => {
+  const tampilHasilGame = async ({ judul, feedback, kartuList, teksTombol, peringatanDemo }) => {
+    if (demo) {
+      layar.innerHTML = `
+        <div class="hasil-kartu">
+          <h2 class="hasil-judul">${judul}</h2>
+          <p class="hasil-feedback">
+            ${peringatanDemo || 'Permainan selesai! Masuk ke akun terlebih dahulu untuk melihat rincian statistik dan rekomendasi pendampingan belajar.'}
+          </p>
+          <div class="hasil-bawah">
+            <button type="button" class="btn utama">${teksTombol}</button>
+          </div>
+        </div>
+      `;
+      await klik(layar.querySelector('.utama'));
+      diam();
+      return;
+    }
+
     layar.innerHTML = `
       <div class="hasil-kartu">
         <h2 class="hasil-judul">${judul}</h2>
@@ -381,6 +398,7 @@
     await tampilHasilGame({
       judul: 'Hasil Game 1: Cari Bintang',
       feedback,
+      peringatanDemo: sesiSpam ? feedback : null,
       kartuList: [
         {
           label: 'VARIABILITAS REAKSI',
@@ -1085,9 +1103,18 @@
 
     if (demo) {
       berjalan = false;
-      tampilRingkasanAkhir(
-        'Hasil demo tidak disimpan. Untuk skrining murid, guru perlu masuk terlebih dahulu. Bukan diagnosis medis.'
-      );
+      const tujuanMasuk = akar.dataset.masuk || '/accounts/login/';
+      layar.innerHTML = `
+        <h1 tabindex="-1">Demo <span class="gold-underline">selesai!</span></h1>
+        <p class="sub-teks">
+          Hasil demo tidak disimpan. Masuk atau daftar sebagai guru maupun orang tua untuk menyimpan skrining serta melihat rincian skor dan rekomendasi PPI.
+        </p>
+        <div class="pilihan">
+          <a class="btn utama" href="${tujuanMasuk}">Masuk</a>
+          <a class="btn outline" href="${akar.dataset.pulang}">Kembali ke Beranda</a>
+        </div>
+      `;
+      layar.querySelector('h1').focus();
       return;
     }
 
