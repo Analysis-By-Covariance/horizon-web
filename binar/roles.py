@@ -1,6 +1,9 @@
+from django.contrib.auth.models import Group
 from django.urls import reverse
 
-from accounts.permissions import GURU, MURID, ORANG_TUA
+GURU = "Guru"
+ORANG_TUA = "Orang Tua"
+MURID = "Murid"
 
 ROLE_URL_NAMES = {GURU: "guru", ORANG_TUA: "orang_tua", MURID: "murid"}
 
@@ -15,3 +18,8 @@ def role_url(user):
 
 def has_role(user, group):
     return user.is_superuser or user.groups.filter(name=group).exists()
+
+
+def create_role_groups(sender, **kwargs):
+    for name in ROLE_URL_NAMES:
+        Group.objects.get_or_create(name=name)

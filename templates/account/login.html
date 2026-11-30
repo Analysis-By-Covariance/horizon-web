@@ -4,6 +4,7 @@
 {% block page_css %}<link rel="stylesheet" href="{% static 'binar/daftar.css' %}"><link rel="stylesheet" href="{% static 'binar/login.css' %}">{% endblock %}
 {% block navbar %}{% include "binar/partials/header_back.html" %}{% endblock %}
 {% block body %}
+{% url 'halaman_saya' as halaman_saya %}
 <div class="wrap">
   <h1>Masuk{% if request.GET.peran == 'guru' %} sebagai guru{% elif request.GET.peran == 'orang_tua' %} sebagai orang tua{% elif request.GET.peran == 'murid' %} sebagai murid{% endif %}</h1>
   <form method="post" action="{% url 'account_login' %}{% if request.GET.peran %}?peran={{ request.GET.peran|urlencode }}{% endif %}">
@@ -12,12 +13,12 @@
     <label class="field">Email atau username{{ form.login }}{{ form.login.errors }}</label>
     <label class="field">Kata sandi{{ form.password }}{{ form.password.errors }}</label>
     {% if form.remember %}<label class="agree">{{ form.remember }}<span>Ingat saya</span></label>{% endif %}
-    {{ redirect_field }}
+    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value|default:halaman_saya }}">
     <button class="btn" type="submit">Masuk</button>
   </form>
   {% get_providers as socialaccount_providers %}
   {% if socialaccount_providers %}
-  <p class="have">Atau masuk dengan {% for provider in socialaccount_providers %}<a class="link" href="{% provider_login_url provider process='login' %}">{{ provider.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  <p class="have">Atau masuk dengan {% for provider in socialaccount_providers %}<a class="link" href="{% provider_login_url provider process='login' next=redirect_field_value|default:halaman_saya %}">{{ provider.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}
   <p class="have"><a class="link" href="{% url 'account_reset_password' %}">Lupa kata sandi?</a></p>
   <p class="have">Guru belum punya akun? <a class="link" href="{% url 'daftar' %}">Daftar</a></p>

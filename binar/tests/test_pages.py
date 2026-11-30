@@ -1,10 +1,12 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.permissions import GURU, MURID, ORANG_TUA
 from binar.models import GuruProfile
+from binar.roles import GURU, MURID, ORANG_TUA
 
 User = get_user_model()
 PASSWORD = "a-Strong-pass-123"
@@ -80,18 +82,40 @@ class DaftarTests(TestCase):
 
 
 class RoleTests(TestCase):
+    def login(self, name, **params):
+        form_page = self.client.get(reverse("account_login"), params)
+        target = re.search(r'name="next" value="([^"]+)"', form_page.content.decode()).group(1)
+        return self.client.post(
+            reverse("account_login"), {"login": name, "password": PASSWORD, "next": target}, follow=True
+        )
+
     def test_login_opens_own_page(self):
         for group, page in ROLE_PAGES.items():
             with self.subTest(group):
                 make_user(page, group)
-                resp = self.client.post(reverse("account_login"), {"login": page, "password": PASSWORD})
-                self.assertRedirects(resp, reverse(page))
+                self.assertRedirects(self.login(page), reverse(page))
                 self.client.post(reverse("account_logout"))
 
     def test_login_without_role_opens_home(self):
         make_user("bob")
-        resp = self.client.post(reverse("account_login"), {"login": "bob", "password": PASSWORD})
-        self.assertRedirects(resp, reverse("home"))
+        self.assertRedirects(self.login("bob"), reverse("home"))
+
+    def test_login_keeps_requested_page(self):
+        make_user("rina", GURU)
+        self.assertRedirects(self.login("rina", next=reverse("profile")), reverse("profile"))
+
+    def test_login_ignores_other_site(self):
+        make_user("rina", GURU)
+        resp = self.login("rina", next="https://example.org/")
+        self.assertTrue(resp.redirect_chain)
+        self.assertFalse(any("example.org" in url for url, _ in resp.redirect_chain))
+
+    def test_own_page_needs_login(self):
+        resp = self.client.get(reverse("halaman_saya"))
+        self.assertRedirects(resp, f"{reverse('account_login')}?next={reverse('halaman_saya')}")
+
+    def test_role_groups_exist_after_migrate(self):
+        self.assertEqual(Group.objects.filter(name__in=ROLE_PAGES).count(), 3)
 
     def test_each_role_only_opens_its_page(self):
         for group, own in ROLE_PAGES.items():

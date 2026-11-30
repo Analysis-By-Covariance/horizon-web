@@ -3,9 +3,8 @@ from django import forms
 from django.contrib.auth.models import Group
 from django.db import transaction
 
-from accounts.permissions import GURU
-
 from .models import GuruProfile
+from .roles import GURU
 
 
 class DaftarGuruForm(SignupForm):
@@ -23,13 +22,12 @@ class DaftarGuruForm(SignupForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields.pop("username", None)
+        self.fields.pop("password2", None)
         self.fields["email"].widget.attrs["placeholder"] = ""
         self.fields["password1"].label = "Kata sandi"
         self.fields["password1"].help_text = ""
         self.fields["password1"].widget.attrs["placeholder"] = "Minimal 8 karakter"
-
-    def _get_signup_fields(self, kwargs):
-        return {"email": {"required": True}, "password1": {"required": True}}
 
     @transaction.atomic
     def save(self, request):

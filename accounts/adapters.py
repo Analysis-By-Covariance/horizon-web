@@ -1,8 +1,6 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
-from binar.roles import role_url
-
 
 class AccountAdapter(DefaultAccountAdapter):
     """Hook point for signup/login behaviour.
@@ -10,9 +8,6 @@ class AccountAdapter(DefaultAccountAdapter):
     Default-group assignment lives in `accounts.signals` (it must also cover
     social signups). HTMX redirects are handled by `HtmxAuthMiddleware`.
     """
-
-    def get_login_redirect_url(self, request):
-        return role_url(request.user) or super().get_login_redirect_url(request)
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):

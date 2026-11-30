@@ -1,13 +1,12 @@
 from allauth.account.views import SignupView
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import TemplateView
-
-from accounts.permissions import GURU, MURID, ORANG_TUA
+from django.views.generic import TemplateView, View
 
 from .forms import DaftarGuruForm
 from .mixins import RoleRequiredMixin
-from .roles import role_url
+from .roles import GURU, MURID, ORANG_TUA, role_url
 
 
 class MasukView(TemplateView):
@@ -17,6 +16,11 @@ class MasukView(TemplateView):
         if request.user.is_authenticated:
             return redirect(role_url(request.user) or "home")
         return super().get(request, *args, **kwargs)
+
+
+class HalamanSayaView(LoginRequiredMixin, View):
+    def get(self, request, *args, **kwargs):
+        return redirect(role_url(request.user) or "home")
 
 
 class DaftarGuruView(SignupView):

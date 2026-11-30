@@ -6,7 +6,7 @@
   <title>{% block head_title %}Horizon{% endblock %}</title>
   {# Tailwind: replace with the compiled stylesheet once the Tailwind build is set up. #}
   {% block extra_head %}{% endblock %}
-  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous" defer></script>
   <script>
     // Let 403 partials (from HtmxAuthMiddleware) swap into #messages.
     document.addEventListener("DOMContentLoaded", function () {

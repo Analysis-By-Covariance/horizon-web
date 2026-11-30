@@ -9,9 +9,6 @@ logger = logging.getLogger(__name__)
 MEMBER = "Member"
 MODERATOR = "Moderator"
 ADMIN = "Admin"
-GURU = "Guru"
-ORANG_TUA = "Orang Tua"
-MURID = "Murid"
 DEFAULT_GROUP = MEMBER
 
 ALL = "__all__"
@@ -31,9 +28,6 @@ GROUP_PERMISSIONS = {
         # e.g. "posts.view_post", "posts.add_post", "posts.change_post", "posts.delete_post",
     ],
     ADMIN: ALL,
-    GURU: [],
-    ORANG_TUA: [],
-    MURID: [],
 }
 
 
