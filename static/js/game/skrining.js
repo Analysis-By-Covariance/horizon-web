@@ -560,7 +560,7 @@
     await klik(tampil('Siap?', 'Sekarang permainan sortir kartu dimulai.', '', 'Mulai'));
 
     const trial = [];
-    data.game.fleksibilitas = { trial, durasi: 0 };
+    data.game.fleksibel = { trial, durasi: 0 };
     const mulai = performance.now();
     kamera?.mulai();
 
@@ -606,7 +606,7 @@
       }
     } finally {
       kamera?.jeda();
-      data.game.fleksibilitas.durasi = Math.round((performance.now() - mulai) / 1000);
+      data.game.fleksibel.durasi = Math.round((performance.now() - mulai) / 1000);
     }
 
     // Hitung statistik Game 2
@@ -826,7 +826,7 @@
 
   const GAME = [
     ['perhatian', gameCariBintang],
-    ['fleksibilitas', gameSortirKartu],
+    ['fleksibel', gameSortirKartu],
     ['memori', gameMemori],
   ];
 
