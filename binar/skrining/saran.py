@@ -66,6 +66,20 @@ DAFTAR = {
             "gr3": "Jaga jadwal tidur yang teratur.",
         },
     },
+    "fleksibel": {
+        "kelas": {
+            "fk1": "Beri aba-aba 15 detik sebelum berpindah topik atau aturan tugas.",
+            "fk2": "Tunjukkan satu contoh pengerjaan setiap kali jenis soal berubah.",
+            "fk3": "Gunakan penanda visual atau warna berbeda untuk tiap bagian tugas.",
+            "fk4": "Beri waktu jeda singkat saat transisi antar-pelajaran.",
+        },
+        "rumah": {
+            "fr1": "Ingatkan anak beberapa menit sebelum waktu bermain atau belajar selesai.",
+            "fr2": "Selesaikan satu kegiatan terlebih dahulu sebelum memulai kegiatan baru.",
+            "fr3": "Gunakan jadwal harian bergambar agar perubahan kegiatan mudah diprediksi.",
+            "fr4": "Beri pujian saat anak berhasil beralih ke kegiatan berikutnya dengan tenang.",
+        },
+    },
 }
 
 

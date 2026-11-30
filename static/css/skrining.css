@@ -1,28 +1,452 @@
-body { min-height:100vh; display:flex; flex-direction:column; }
-main { flex:1; display:grid; }
-#skrining { width:960px; margin:0 auto; padding:32px 0 48px; display:flex; flex-direction:column; position:relative; }
-.atas { display:flex; align-items:center; gap:16px; min-height:44px; }
-.langkah { font-weight:600; margin-right:auto; }
-.atas button { font:inherit; font-size:15px; font-weight:600; background:#fff; color:var(--ink); border:1px solid var(--ink); padding:9px 18px; cursor:pointer; }
-.atas button:hover { background:var(--soft); }
-.layar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:24px; min-height:520px; }
-.layar h1 { font-size:56px; outline:none; }
-.layar p { max-width:640px; font-size:22px; color:var(--mid); text-wrap:balance; }
-.layar .petunjuk { min-height:34px; color:var(--ink); font-weight:600; }
-.layar .btn { font:inherit; font-size:20px; font-weight:600; cursor:pointer; min-width:240px; text-align:center; }
-.btn.outline { background:#fff; color:var(--ink); }
-.btn.outline:hover { background:var(--soft); }
-.pilihan { display:flex; gap:16px; }
-.bentuk { width:200px; height:200px; fill:var(--ink); }
-.papan { width:480px; height:280px; border:1px solid var(--line); display:grid; place-items:center; }
-.tekan { font:inherit; font-size:28px; font-weight:700; width:480px; padding:28px; background:var(--ink); color:#fff; border:1px solid var(--ink); cursor:pointer; touch-action:none; user-select:none; }
-.tekan.aktif { background:#666; }
-.maju { width:480px; height:6px; background:var(--fill); }
-.maju i { display:block; height:100%; width:0; background:var(--ink); }
-.petak { display:grid; grid-template-columns:repeat(3, 120px); gap:16px; }
-.petak button { width:120px; height:120px; border:1px solid var(--ink); background:#fff; cursor:pointer; }
-.petak button:disabled { cursor:default; }
-.petak .nyala { background:var(--ink); }
-.petak .pilih { background:var(--line); }
-video { position:absolute; right:0; bottom:48px; width:160px; border:1px solid var(--line); transform:scaleX(-1); }
-[hidden] { display:none !important; }
+:root {
+  --bg-mist: #e3edf0;
+  --ink: #1a2426;
+  --mid: #536468;
+  --teal: #115864;
+  --teal-hover: #0c434d;
+  --teal-click: #072b32;
+  --gold: #f4be37;
+  --terra: #a63a2b;
+  --line: #c4d3d7;
+  --white: #ffffff;
+  --ok-bg: #e4f3ee;
+  --ok-ink: #115742;
+  --warn-bg: #fdf1d6;
+  --warn-ink: #7a4f00;
+}
+
+/* Override layout dasar agar kanvas game penuh, bersih, dan bebas scroll horizontal */
+body:has(.main-game),
+body.main-game {
+  background-color: var(--bg-mist);
+  color: var(--ink);
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+#skrining {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-mist);
+  color: var(--ink);
+}
+
+#skrining [hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   TOP BAR (.atas)
+   ========================================================================== */
+#skrining .atas {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+}
+
+#skrining .langkah {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: auto;
+}
+
+#skrining .atas button {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--teal);
+  background: var(--white);
+  border: 1.5px solid var(--teal);
+  border-radius: 10px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+#skrining .atas button:hover {
+  background: #f2f7f8;
+}
+
+/* Pratinjau Kamera PiP di Pojok Kanan Bawah (Tidak Menggeser Arena Game) */
+#skrining video {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 148px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid var(--teal);
+  background: #111;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  transform: scaleX(-1);
+  z-index: 50;
+}
+
+/* ==========================================================================
+   KANVAS UTAMA (.layar) & TIPOGRAFI
+   ========================================================================== */
+#skrining .layar {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+#skrining .layar h1 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+  outline: none;
+}
+
+.gold-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.gold-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+#skrining .layar > p,
+.sub-teks {
+  font-size: 15px;
+  color: var(--mid);
+  max-width: 480px;
+  margin: 0 auto 28px;
+}
+
+/* Tombol Utama & Sekunder */
+#skrining .btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--teal);
+  border: 1.5px solid var(--teal);
+  border-radius: 10px;
+  padding: 13px 38px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, transform 0.08s;
+}
+
+#skrining .btn:hover {
+  background: var(--teal-hover);
+  text-decoration: none;
+}
+
+#skrining .btn:active {
+  transform: scale(0.98);
+}
+
+#skrining .btn.outline {
+  background: var(--white);
+  color: var(--teal);
+}
+
+#skrining .btn.outline:hover {
+  background: #f2f7f8;
+}
+
+.pilihan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   ILUSTRASI & KOMPONEN GAME 1, 2, 3
+   ========================================================================== */
+.contoh {
+  margin: 6px 0 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bentuk {
+  width: 92px;
+  height: 92px;
+  fill: var(--teal);
+}
+
+.bentuk.lain {
+  fill: var(--terra);
+}
+
+.petunjuk {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 24px;
+  margin-bottom: 14px;
+}
+
+/* Kartu Stimulus Putih (Game 1 & Game 2) */
+.papan {
+  width: 260px;
+  height: 180px;
+  background: var(--white);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(17, 88, 100, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  user-select: none;
+  cursor: pointer;
+}
+
+.tekan {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--teal);
+  border: none;
+  border-radius: 10px;
+  width: 260px;
+  padding: 14px 24px;
+  cursor: pointer;
+  transition: background-color 0.1s, transform 0.06s;
+}
+
+.tekan:hover {
+  background: var(--teal-hover);
+}
+
+.tekan.aktif,
+.tekan:active {
+  background: var(--teal-click);
+  transform: scale(0.98);
+}
+
+/* Progress Bar Tipis di Bawah Tombol */
+.maju {
+  width: 260px;
+  height: 6px;
+  background: rgba(17, 88, 100, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 16px auto 0;
+}
+
+.maju i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--teal);
+  transition: width 0.2s ease;
+}
+
+/* Game 2: Sortir Kartu */
+.mini-sort-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mini-bin {
+  background: var(--white);
+  border: 1.5px solid var(--teal);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.mini-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.sort-bins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto 22px;
+}
+
+.sort-bin {
+  position: relative;
+  font: inherit;
+  height: 84px;
+  background: var(--white);
+  border: 2px solid var(--teal);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s, transform 0.08s;
+}
+
+.sort-bin:hover {
+  background: #f2f8f9;
+}
+
+.sort-bin:active {
+  transform: scale(0.98);
+}
+
+.sort-bin strong {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.bin-arrow {
+  position: absolute;
+  top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mid);
+}
+
+.sort-bin.kiri .bin-arrow {
+  left: 12px;
+}
+
+.sort-bin.kanan .bin-arrow {
+  right: 12px;
+}
+
+.shape-circle {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+}
+
+.shape-square {
+  width: 74px;
+  height: 74px;
+  border-radius: 10px;
+}
+
+.shape-red {
+  background: var(--terra);
+}
+
+.shape-blue {
+  background: var(--teal);
+}
+
+/* Game 3: Urutan Kotak (3x3) */
+.mini-grid-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  gap: 6px;
+}
+
+.mini-grid-preview span {
+  width: 24px;
+  height: 24px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.mini-grid-preview span.lit {
+  background: var(--gold);
+  border-color: var(--teal);
+}
+
+.petak {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 320px;
+  margin: 6px auto 0;
+}
+
+.petak button {
+  aspect-ratio: 1 / 1;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.1s, border-color 0.1s, transform 0.06s;
+}
+
+.petak button:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+
+.petak button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Lampu sistem menyala (Emas terang) */
+.petak button.nyala {
+  background: var(--gold);
+  border-color: var(--teal);
+}
+
+/* Umpan balik klik anak: Hijau-biru sangat gelap + titik indikator tengah */
+.petak button.pilih {
+  background: var(--teal-click);
+  border-color: var(--teal-click);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25);
+  transition: none;
+}
+
+.petak button.pilih::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--white);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.petak button.salah {
+  background: var(--terra);
+  border-color: var(--terra);
+  transition: none;
+}
+
+/* ==========================================================================
+   KARTU STATISTIK & UMPAN BALIK PER GAME
+   ========================================================================== */
+/* ==========================================================================
+   HALAMAN RINGKASAN AKHIR & ADAPTASI MATERI
+   ========================================================================== */

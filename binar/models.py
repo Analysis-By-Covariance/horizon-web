@@ -121,6 +121,7 @@ class HasilAspek(models.Model):
         IMPULS = "impuls", "Kontrol impuls"
         MEMORI = "memori", "Memori"
         GERAK = "gerak", "Gerak tubuh"
+        FLEKSIBEL = "fleksibel", "Fleksibilitas kognitif"
 
     class Status(models.TextChoices):
         SESUAI = "sesuai", "Sesuai usia"

@@ -44,25 +44,31 @@ def trials(n_target, n_lain, kena, salah, waktu=500):
     )
 
 
-def payload(perhatian=None, impuls=None, memori=None, **extra):
+def kartu(salah=0, lambat=False):
+    return [{"fase": 1, "benar": True, "waktu": 1.0, "perseveratif": False}] * 12 + [
+        {"fase": 2, "benar": i >= salah, "waktu": 4.0 if lambat and i < 3 else 1.1, "perseveratif": i < salah} for i in range(12)
+    ]
+
+
+def payload(perhatian=None, fleksibel=None, memori=None, **extra):
     game = {}
     if perhatian is not None:
         game["perhatian"] = {"trial": perhatian, "durasi": 80}
-    if impuls is not None:
-        game["impuls"] = {"trial": impuls, "durasi": 70}
+    if fleksibel is not None:
+        game["fleksibel"] = {"trial": fleksibel, "durasi": 70}
     if memori is not None:
         game["memori"] = {"trial": memori, "durasi": 90}
     return {"kode": str(uuid.uuid4()), "game": game, "bantuan": {}, "kamera": None, **extra}
 
 
 BAIK = {
-    "perhatian": trials(15, 33, 15, 0),
-    "impuls": trials(30, 10, 30, 1),
+    "perhatian": trials(45, 15, 45, 1),
+    "fleksibel": kartu(),
     "memori": [{"panjang": p, "benar": p < 5} for p in (2, 2, 3, 3, 4, 4, 5, 5)],
 }
 KURANG = {
-    "perhatian": trials(15, 33, 6, 0),
-    "impuls": trials(30, 10, 30, 9),
+    "perhatian": trials(45, 15, 22, 9),
+    "fleksibel": kartu(salah=8),
     "memori": [{"panjang": 2, "benar": False}, {"panjang": 2, "benar": False}],
 }
 
@@ -76,26 +82,44 @@ class PenilaianTests(TestCase):
 
     def test_good_play(self):
         self.assertEqual(self.status(payload(**BAIK)), {
-            "perhatian": "sesuai", "impuls": "sesuai", "memori": "sesuai", "gerak": "tidak_dinilai"})
+            "perhatian": "sesuai", "impuls": "sesuai", "fleksibel": "sesuai", "memori": "sesuai", "gerak": "tidak_dinilai"})
 
     def test_needs_attention(self):
         s = self.status(payload(**KURANG))
-        self.assertEqual([s[a] for a in ("perhatian", "impuls", "memori")], ["perlu"] * 3)
+        self.assertEqual([s[a] for a in ("perhatian", "impuls", "fleksibel", "memori")], ["perlu"] * 4)
+
+    def test_slow_after_rule_change(self):
+        self.assertEqual(self.status(payload(fleksibel=kartu(lambat=True)))["fleksibel"], "perlu")
+
+    def test_long_thinking_does_not_lose_result(self):
+        data = kartu()
+        data[3] = {**data[3], "waktu": 600.5}
+        self.assertEqual(self.status(payload(fleksibel=data))["fleksibel"], "sesuai")
 
     def test_skipped_game_is_not_wrong(self):
-        s = self.status(payload(impuls=BAIK["impuls"], perhatian=trials(2, 3, 0, 0)))
-        self.assertEqual((s["perhatian"], s["impuls"], s["memori"]), ("tidak_dinilai", "sesuai", "tidak_dinilai"))
+        s = self.status(payload(memori=BAIK["memori"], perhatian=trials(2, 3, 0, 0), fleksibel=kartu()[:5]))
+        self.assertEqual([s[a] for a in ("perhatian", "impuls", "fleksibel", "memori")], ["tidak_dinilai"] * 3 + ["sesuai"])
 
     def test_random_pressing_is_not_scored(self):
-        s = self.status(payload(perhatian=trials(15, 33, 15, 33), impuls=trials(30, 10, 5, 0), memori=BAIK["memori"]))
-        self.assertEqual((s["perhatian"], s["impuls"]), ("tidak_dinilai", "tidak_dinilai"))
+        for asal in (
+            [{**t, "tekan": 3} for t in trials(45, 15, 45, 0)],
+            trials(45, 15, 45, 0, waktu=80),
+            trials(45, 15, 5, 0),
+            trials(45, 15, 45, 15, waktu=90),
+        ):
+            s = self.status(payload(perhatian=asal, memori=BAIK["memori"]))
+            self.assertEqual(s["impuls"], "tidak_dinilai")
+
+    def test_few_double_presses_are_still_scored(self):
+        data = [{**t, "tekan": 2 if i < 10 else 1} for i, t in enumerate(trials(45, 15, 45, 1))]
+        self.assertEqual(self.status(payload(perhatian=data))["perhatian"], "sesuai")
 
     def test_memory_stopped_early_is_not_wrong(self):
-        s = self.status(payload(impuls=BAIK["impuls"], memori=[{"panjang": 2, "benar": True}, {"panjang": 2, "benar": False}]))
+        s = self.status(payload(perhatian=BAIK["perhatian"], memori=[{"panjang": 2, "benar": True}, {"panjang": 2, "benar": False}]))
         self.assertEqual(s["memori"], "tidak_dinilai")
 
     def test_age_changes_limit(self):
-        data = payload(impuls=trials(30, 20, 30, 9))
+        data = payload(perhatian=trials(45, 20, 45, 8))
         self.assertEqual(self.status(data, usia=6)["impuls"], "sesuai")
         self.assertEqual(self.status(data, usia=11)["impuls"], "perlu")
 
@@ -147,6 +171,9 @@ class PenilaianTests(TestCase):
             payload(perhatian=trials(200, 200, 1, 1)),
             payload(memori=[{"panjang": "2", "benar": True}]),
             payload(memori=["x"]),
+            payload(fleksibel=[{"fase": 3, "benar": True, "waktu": 1, "perseveratif": False}] * 20),
+            payload(fleksibel=[{"fase": 1, "benar": 1, "waktu": 1, "perseveratif": False}] * 20),
+            payload(perhatian=[{"target": True, "waktu": 500, "tekan": -1}] * 30),
             payload(**BAIK, kamera={"frame": 1, "terbaca": 2, "detik": 1, "gerak": 0, "menoleh": 0}),
             payload(**BAIK, kamera={"frame": 1, "terbaca": 1, "detik": 1, "gerak": float("nan"), "menoleh": 0}),
         ]:
@@ -429,11 +456,11 @@ class KirimTests(TestCase):
     def test_child_sends_and_both_see_result(self):
         self.client.force_login(self.m.user)
         self.assertEqual(self.kirim(payload(**KURANG)).json(), {"ok": True})
-        self.assertEqual(HasilAspek.objects.count(), 4)
+        self.assertEqual(HasilAspek.objects.count(), 5)
         self.client.force_login(self.guru)
         self.assertContains(self.client.get(reverse("guru")), reverse("detail_murid", args=[self.m.pk]))
         resp = self.client.get(reverse("detail_murid", args=[self.m.pk]))
-        self.assertContains(resp, "3 aspek perlu perhatian: Perhatian, Kontrol impuls, Memori.")
+        self.assertContains(resp, "4 aspek perlu perhatian: Perhatian, Kontrol impuls, Fleksibilitas kognitif, Memori.")
         self.assertContains(resp, "Saran di kelas")
         self.assertContains(resp, saran.DAFTAR["memori"]["kelas"]["mk1"])
         self.client.force_login(self.ortu)
@@ -497,8 +524,8 @@ class KirimTests(TestCase):
         self.kirim(payload(**BAIK))
         lama = Skrining.objects.last()
         url = reverse("detail_anak", args=[self.m.pk])
-        self.assertContains(self.client.get(url), "Tidak ada aspek yang perlu perhatian dari 3 aspek")
-        self.assertContains(self.client.get(url, {"skrining": lama.pk}), "3 aspek perlu perhatian")
+        self.assertContains(self.client.get(url), "Tidak ada aspek yang perlu perhatian dari 4 aspek")
+        self.assertContains(self.client.get(url, {"skrining": lama.pk}), "4 aspek perlu perhatian")
         for x in ["0", "abc", "99999"]:
             self.assertEqual(self.client.get(url, {"skrining": x}).status_code, 404)
         self.client.post(reverse("hapus_hasil", args=[self.m.pk]))

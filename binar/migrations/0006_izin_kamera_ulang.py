@@ -8,7 +8,7 @@ def minta_ulang(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("binar", "0004_hubungan_guru"),
+        ("binar", "0005_alter_hasilaspek_aspek"),
     ]
 
     operations = [

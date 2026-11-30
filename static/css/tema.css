@@ -201,6 +201,8 @@ label.agree input { accent-color:var(--teal); }
 .sound .ph { background:none; border-radius:0; }
 .sound .ph > .ikon { width:100%; height:100%; }
 
+body.main-game, body.main-game #skrining, body.main-game #skrining button, body.main-game #skrining .btn { font-family:"Plus Jakarta Sans", Arial, sans-serif; }
+.main-game main h1::after { content:none; }
 .main-game main { background:linear-gradient(var(--wall), #f8fbfb 70%); }
 .main-game .atas button { border-color:var(--teal); color:var(--teal); border-radius:12px; }
 .main-game .bentuk { fill:var(--teal); }
