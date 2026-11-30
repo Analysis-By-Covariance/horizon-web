@@ -216,10 +216,9 @@ label.agree input { accent-color:var(--teal); }
 
 .demo { position:relative; }
 .putar, .demo iframe, .demo video { display:block; width:100%; aspect-ratio:16 / 9; border:0; border-radius:22px; overflow:hidden; background:var(--wall) center / cover; box-shadow:0 0 0 5px #fff, 0 18px 48px rgba(18,50,60,.18); }
-.hero .putar, .hero .demo iframe, .hero .demo video { max-width:860px; }
 .putar img { width:100%; height:100%; object-fit:cover; display:block; }
 .demo .latar { pointer-events:none; object-fit:cover; }
-.hero .demo { display:grid; align-items:center; padding:0 48px 0 0; }
+.landing .hero .demo { grid-column:3; display:grid; align-items:center; }
 .hero .demo img { position:static; }
 .tombol-putar { position:absolute; left:50%; top:50%; width:88px; height:88px; margin:-44px 0 0 -44px; border-radius:50%; background:var(--star); display:grid; place-items:center; box-shadow:0 8px 24px rgba(18,50,60,.3); transition:transform .15s; }
 .putar:hover .tombol-putar { transform:scale(1.07); }
