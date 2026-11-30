@@ -5,7 +5,8 @@ section.block { padding:104px 0; }
 .page-head h1 { font-size:48px; }
 .page-head { padding:80px 0; border-bottom:1px solid var(--line); text-align:center; }
 .page-head p { margin-top:16px; font-size:18px; color:var(--mid); }
-.page-head .ph { width:960px; height:540px; margin:48px auto 0; }
+.page-head .demo { width:960px; margin:48px auto 0; }
+.page-head .demo img { display:block; width:100%; height:auto; }
 .games { display:grid; grid-template-columns:1fr 1fr; gap:32px; text-align:center; }
 .screen { height:320px; border:1px solid var(--line); padding:24px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
 .screen .rule { font-weight:600; }
