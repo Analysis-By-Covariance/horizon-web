@@ -17,7 +17,7 @@
   <form method="post">
     {% csrf_token %}
     <label class="agree"><input type="checkbox" name="setuju" required{% if murid.disetujui_orang_tua %} checked{% endif %}><span>Saya orang tua atau wali anak ini, dan menyetujui perjanjian.{{ form.setuju.errors }}</span></label>
-    <label class="agree">{{ form.izin_kamera }}<span>Saya mengizinkan kamera dipakai saat anak bermain (boleh dikosongkan).</span></label>
+    <label class="agree">{{ form.izin_kamera }}<span>Saya mengizinkan kamera membaca gerak, arah mata, dan ekspresi saat anak bermain (boleh dikosongkan).</span></label>
     <button class="btn" type="submit" name="aksi" value="simpan">{% if murid.disetujui_orang_tua %}Simpan izin{% else %}Setujui{% endif %}</button>
   </form>
   {% if murid.disetujui_orang_tua %}

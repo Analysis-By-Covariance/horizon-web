@@ -84,19 +84,19 @@
       let terganggu = false;
       papan.innerHTML = gambar(bentuk);
       const mulai = performance.now();
-      const tekan = () => {
+      const tekan = e => {
         if (waktu !== null) return;
-        waktu = Math.round(performance.now() - mulai);
+        waktu = Math.max(0, Math.round(e.timeStamp - mulai));
         tombol.classList.add('aktif');
         setTimeout(() => tombol.classList.remove('aktif'), 120);
       };
       const kunci = e => {
         if (e.code !== 'Space') return;
         e.preventDefault();
-        if (!e.repeat) tekan();
+        if (!e.repeat) tekan(e);
       };
       const sembunyi = () => { if (document.hidden) terganggu = true; };
-      const sentuh = e => { e.preventDefault(); tekan(); };
+      const sentuh = e => { e.preventDefault(); tekan(e); };
       tombol.addEventListener('pointerdown', sentuh);
       document.addEventListener('keydown', kunci);
       document.addEventListener('visibilitychange', sembunyi);

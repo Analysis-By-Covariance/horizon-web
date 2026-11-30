@@ -4,7 +4,7 @@ from statistics import mean, pstdev
 
 from ..models import HasilAspek
 
-VERSI = "1"
+VERSI = "2"
 A = HasilAspek.Aspek
 S = HasilAspek.Status
 
@@ -15,10 +15,13 @@ BATAS = {
     "rentang": (3, 3, 4),
     "gerak": (0.35, 0.30, 0.25),
     "menoleh": (0.35, 0.35, 0.30),
+    "lepas": (0.40, 0.35, 0.30),
 }
 MIN_TRIAL = 24
 MAKS_TRIAL = 200
 MIN_DETIK_KAMERA = 30
+MIN_WAJAH = 60
+EKSPRESI = {"senyum": "tersenyum", "kerut": "alis berkerut", "mulut": "mulut terbuka", "terpejam": "mata terpejam lama"}
 
 
 class DataTidakValid(ValueError):
@@ -87,6 +90,11 @@ def baca(data):
             "menoleh": _pecahan(kamera.get("menoleh"), 1),
         }
         _cek(hasil["kamera"]["terbaca"] <= hasil["kamera"]["frame"])
+        for nama in ("wajah_frame", "wajah", "dinilai"):
+            hasil["kamera"][nama] = _bulat(kamera.get(nama, 0), 100000)
+        for nama in ("lepas", *EKSPRESI):
+            hasil["kamera"][nama] = _pecahan(kamera.get(nama, 0), 1)
+        _cek(hasil["kamera"]["dinilai"] <= hasil["kamera"]["wajah"] <= hasil["kamera"]["wajah_frame"])
     return hasil
 
 
@@ -186,14 +194,26 @@ def _gerak(kamera, usia, izin):
         tanda.append("badan sering bergerak")
     if kamera["menoleh"] > _batas("menoleh", usia):
         tanda.append("wajah sering menoleh dari layar")
-    kalimat = "Kamera membaca gerak badan dan arah wajah selama bermain. "
-    kalimat += f"Yang terlihat: {' dan '.join(tanda)}." if tanda else "Gerak anak cukup tenang dan wajahnya sering ke layar."
+    metrik = {"gerak": round(kamera["gerak"], 3), "menoleh": round(kamera["menoleh"], 3)}
+    wajah_jelas = kamera["dinilai"] >= MIN_WAJAH and kamera["wajah"] >= kamera["wajah_frame"] * 0.5
+    if wajah_jelas:
+        metrik |= {n: round(kamera[n], 3) for n in ("lepas", *EKSPRESI)}
+        if kamera["lepas"] > _batas("lepas", usia):
+            tanda.append("pandangan sering lepas dari layar")
+    kalimat = "Kamera membaca gerak badan, arah wajah, dan arah mata selama bermain. "
+    kalimat += f"Yang terlihat: {', '.join(tanda)}." if tanda else "Gerak anak cukup tenang dan wajahnya sering ke layar."
+    if wajah_jelas:
+        kalimat += f" Pandangan ke layar sekitar {_persen(1 - kamera['lepas'])} waktu."
+        ekspresi = ", ".join(f"{teks} {_persen(kamera[n])}" for n, teks in EKSPRESI.items())
+        kalimat += f" Catatan ekspresi yang terlihat: {ekspresi}. Ekspresi tidak memengaruhi hasil dan bukan penilaian emosi."
+    else:
+        kalimat += " Arah mata belum cukup terbaca, jadi tidak dinilai."
     return {
         "aspek": A.GERAK,
         **dasar,
         "status": S.PERLU if tanda else S.SESUAI,
         "penjelasan": kalimat,
-        "metrik": {"gerak": round(kamera["gerak"], 3), "menoleh": round(kamera["menoleh"], 3)},
+        "metrik": metrik,
     }
 
 

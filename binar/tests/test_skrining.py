@@ -110,6 +110,33 @@ class PenilaianTests(TestCase):
         self.assertEqual(s(detik=5), "tidak_dinilai")
         self.assertEqual(s(izin=False, gerak=2), "tidak_dinilai")
 
+    def test_gaze_and_expression(self):
+        def h(**kw):
+            kamera = {
+                "frame": 500, "terbaca": 480, "detik": 100, "gerak": 0.05, "menoleh": 0.1,
+                "wajah_frame": 500, "wajah": 480, "dinilai": 400, "lepas": 0.1,
+                "senyum": 0.1, "kerut": 0.1, "mulut": 0.1, "terpejam": 0.0, **kw,
+            }
+            return self.nilai(payload(**BAIK, kamera=kamera), izin=True)["gerak"]
+        self.assertEqual(h()["status"], "sesuai")
+        self.assertIn("Pandangan ke layar sekitar 90% waktu", h()["penjelasan"])
+        self.assertEqual(h(lepas=0.8)["status"], "perlu")
+        self.assertIn("pandangan sering lepas dari layar", h(lepas=0.8)["penjelasan"])
+        for ekspresi in ("senyum", "kerut", "mulut", "terpejam"):
+            self.assertEqual(h(**{ekspresi: 1.0})["status"], "sesuai")
+        for kurang in ({"dinilai": 20}, {"wajah": 200, "dinilai": 150}):
+            self.assertEqual(h(lepas=0.8, **kurang)["status"], "sesuai")
+            self.assertIn("Arah mata belum cukup terbaca", h(**kurang)["penjelasan"])
+            self.assertNotIn("lepas", h(**kurang)["metrik"])
+        for salah in ({"lepas": 1.5}, {"senyum": -1}, {"wajah": 501}, {"dinilai": 481}, {"kerut": "x"}):
+            with self.subTest(str(salah)), self.assertRaises(penilaian.DataTidakValid):
+                h(**salah)
+
+    def test_old_camera_data_still_works(self):
+        kamera = {"frame": 500, "terbaca": 480, "detik": 100, "gerak": 0.05, "menoleh": 0.1}
+        hasil = self.nilai(payload(**BAIK, kamera=kamera), izin=True)["gerak"]
+        self.assertEqual(hasil["status"], "sesuai")
+
     def test_bad_data_is_rejected(self):
         ok = payload(**BAIK)
         for salah in [

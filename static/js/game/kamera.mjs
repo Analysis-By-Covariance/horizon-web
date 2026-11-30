@@ -1,7 +1,12 @@
 const VERSI = '1.2.3';
 const PUSTAKA = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSI}`;
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-const JEDA = 200;
+const MODEL_WAJAH = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const JEDA = 100;
+const ACUAN = 10;
+const DERAJAT = 180 / Math.PI;
+
+const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 export class Pencatat {
   constructor() {
@@ -11,6 +16,17 @@ export class Pencatat {
     this.detik = 0;
     this.toleh = 0;
     this.akhir = null;
+    this.wajahFrame = 0;
+    this.wajah = 0;
+    this.acuan = null;
+    this.awal = [];
+    this.dinilai = 0;
+    this.lepas = 0;
+    this.pejam = 0;
+    this.pejamSejak = null;
+    this.senyum = 0;
+    this.kerut = 0;
+    this.mulut = 0;
   }
 
   catat(titik, waktu) {
@@ -32,54 +48,125 @@ export class Pencatat {
     this.akhir = { x, y, waktu };
   }
 
+  catatWajah(bentuk, matriks, waktu) {
+    this.wajahFrame += 1;
+    if (!bentuk || !matriks) {
+      this.pejamSejak = null;
+      return;
+    }
+    this.wajah += 1;
+    const nilai = n => bentuk[n] || 0;
+    const rata = n => (nilai(`${n}Left`) + nilai(`${n}Right`)) / 2;
+    if (rata('mouthSmile') > 0.45) this.senyum += 1;
+    if (rata('browDown') > 0.45) this.kerut += 1;
+    if (nilai('jawOpen') > 0.4) this.mulut += 1;
+    if (rata('eyeBlink') > 0.55) {
+      this.pejamSejak ??= waktu;
+      if (waktu - this.pejamSejak > 800) this.pejam += 1;
+      return;
+    }
+    this.pejamSejak = null;
+    const arah = [
+      Math.atan2(matriks[8], matriks[10]) * DERAJAT,
+      Math.atan2(matriks[9], Math.hypot(matriks[8], matriks[10])) * DERAJAT,
+      (nilai('eyeLookOutRight') - nilai('eyeLookInRight') + nilai('eyeLookInLeft') - nilai('eyeLookOutLeft')) / 2,
+      rata('eyeLookUp') - rata('eyeLookDown'),
+    ];
+    if (!this.acuan) {
+      this.awal.push(arah);
+      if (this.awal.length >= ACUAN) this.acuan = arah.map((_, i) => median(this.awal.map(a => a[i])));
+      return;
+    }
+    const [putar, angguk, samping, tegak] = arah.map((v, i) => Math.abs(v - this.acuan[i]));
+    this.dinilai += 1;
+    const kepala = putar > 25 || angguk > 22;
+    const mata = putar < 12 && angguk < 12 && (samping > 0.4 || tegak > 0.5);
+    if (kepala || mata) this.lepas += 1;
+  }
+
   hasil() {
+    const bagi = (a, b) => (b ? a / b : 0);
     return {
       frame: this.frame,
       terbaca: this.terbaca,
       detik: Math.round(this.detik),
-      gerak: this.detik ? this.jarak / this.detik : 0,
-      menoleh: this.terbaca ? this.toleh / this.terbaca : 0,
+      gerak: bagi(this.jarak, this.detik),
+      menoleh: bagi(this.toleh, this.terbaca),
+      wajah_frame: this.wajahFrame,
+      wajah: this.wajah,
+      dinilai: this.dinilai,
+      lepas: bagi(this.lepas, this.dinilai),
+      terpejam: bagi(this.pejam, this.wajah),
+      senyum: bagi(this.senyum, this.wajah),
+      kerut: bagi(this.kerut, this.wajah),
+      mulut: bagi(this.mulut, this.wajah),
     };
   }
 }
 
 export async function buka(video) {
   const aliran = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
-  let model;
+  let badan;
+  let muka = null;
   try {
-    const { FilesetResolver, PoseLandmarker } = await import(`${PUSTAKA}/vision_bundle.mjs`);
+    const { FilesetResolver, PoseLandmarker, FaceLandmarker } = await import(`${PUSTAKA}/vision_bundle.mjs`);
     const berkas = await FilesetResolver.forVisionTasks(`${PUSTAKA}/wasm`);
-    model = await PoseLandmarker.createFromOptions(berkas, {
+    badan = await PoseLandmarker.createFromOptions(berkas, {
       baseOptions: { modelAssetPath: MODEL },
       runningMode: 'VIDEO',
       numPoses: 1,
     });
+    muka = await FaceLandmarker.createFromOptions(berkas, {
+      baseOptions: { modelAssetPath: MODEL_WAJAH },
+      runningMode: 'VIDEO',
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true,
+    }).catch(() => null);
     video.srcObject = aliran;
     await video.play();
   } catch (e) {
     aliran.getTracks().forEach(t => t.stop());
-    model?.close();
+    badan?.close();
+    muka?.close();
     throw e;
   }
   const pencatat = new Pencatat();
   let aktif = false;
   let terakhir = -1;
+  let giliran = 0;
   const timer = setInterval(() => {
     if (!aktif || document.hidden || video.readyState < 2) return;
     const waktu = Math.max(performance.now(), terakhir + 1);
     terakhir = waktu;
-    const keluar = model.detectForVideo(video, waktu);
-    pencatat.catat(keluar.landmarks[0], waktu);
-    keluar.close?.();
+    giliran += 1;
+    if (giliran % 2) {
+      const keluar = badan.detectForVideo(video, waktu);
+      pencatat.catat(keluar.landmarks[0], waktu);
+      keluar.close?.();
+    } else if (muka) {
+      const keluar = muka.detectForVideo(video, waktu);
+      const bentuk = keluar.faceBlendshapes[0]?.categories;
+      pencatat.catatWajah(
+        bentuk && Object.fromEntries(bentuk.map(b => [b.categoryName, b.score])),
+        keluar.facialTransformationMatrixes[0]?.data,
+        waktu,
+      );
+    }
   }, JEDA);
   return {
     mulai() { aktif = true; },
-    jeda() { aktif = false; pencatat.akhir = null; },
+    jeda() {
+      aktif = false;
+      pencatat.akhir = null;
+      pencatat.pejamSejak = null;
+    },
     tutup() {
       clearInterval(timer);
       aliran.getTracks().forEach(t => t.stop());
       video.srcObject = null;
-      model.close();
+      badan.close();
+      muka?.close();
       return pencatat.hasil();
     },
   };
