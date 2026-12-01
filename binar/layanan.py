@@ -78,6 +78,17 @@ def orang_tua_guru(guru):
     )
 
 
+def guru_orang_tua(orang_tua):
+    return (
+        User.objects.filter(
+            Q(pk__in=HubunganGuru.objects.filter(orang_tua=orang_tua).values("guru"))
+            | Q(pk__in=Murid.objects.filter(orang_tua=orang_tua).values("guru"))
+        )
+        .select_related("guru_profile")
+        .order_by("display_name", "pk")
+    )
+
+
 @transaction.atomic
 def tambah_orang_tua(guru, data, orang_tua=None):
     baru = orang_tua is None
