@@ -40,6 +40,8 @@ class EmailTests(TestCase):
         self.assertRedirects(resp, reverse("account_reset_password_done"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/accounts/password/reset/key/", mail.outbox[0].body)
+        self.assertTrue(mail.outbox[0].subject.startswith("[BINAR]"))
+        self.assertNotIn("example.com!", mail.outbox[0].body)
 
 
 class ProfileTests(TestCase):
