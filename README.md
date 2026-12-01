@@ -1,4 +1,5 @@
-<img width="125" height="137" alt="image" src="https://github.com/user-attachments/assets/966a0a5f-a29e-492d-9501-e6818bf8b8cd" />
+<img width="125" height="137" alt="image" src="https://github.com/user-attachments/assets/966a0a5f-a29e-492d-9501-e6818bf8b8cd" /> <img width="153" height="61" alt="image" src="https://github.com/user-attachments/assets/e533608c-4848-4d9f-8c05-e74e2278f879" />
+
 <br/>
 Proyek Ini Dibuat Oleh Mahasiswa Universitas Indonesia:
 1. Anindya Raihani Hasan
