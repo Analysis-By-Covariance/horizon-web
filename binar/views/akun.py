@@ -1,9 +1,9 @@
 from allauth.account.views import SignupView
-from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import FormView, TemplateView, View
 
 from .. import layanan
@@ -13,7 +13,7 @@ from ..forms import (
     GantiSandiForm,
 )
 from ..models import SandiAwal
-from ..roles import landing_url, needs_teacher_data
+from ..roles import GURU, PERAN, has_role, landing_url, needs_teacher_data, role_name
 
 
 class MasukView(TemplateView):
@@ -27,7 +27,14 @@ class MasukView(TemplateView):
 
 class HalamanSayaView(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
-        return redirect(landing_url(request.user))
+        user, peran = request.user, request.GET.get("peran")
+        grup = PERAN.get(peran)
+        calon_guru = grup == GURU and needs_teacher_data(user)
+        if grup and not has_role(user, grup) and not calon_guru:
+            akun = role_name(user) or "lain"
+            logout(request)
+            return redirect(f"{reverse('account_login')}?peran={peran}&akun={akun}")
+        return redirect(landing_url(user))
 
 
 class GantiSandiView(LoginRequiredMixin, FormView):

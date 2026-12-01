@@ -1,5 +1,5 @@
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
@@ -27,9 +27,10 @@ PROVIDERS = {
 class GoogleTests(TestCase):
     data = {"nama": "Bu Rina", "sekolah": "SD 1", "setuju": "on"}
 
-    def google(self, email="rina@example.com", sub="1", process="login"):
+    def google(self, email="rina@example.com", sub="1", process="login", peran=""):
+        tujuan = reverse("halaman_saya") + (f"?peran={peran}" if peran else "")
         start = self.client.post(
-            f"{reverse('google_login')}?process={process}&next={reverse('halaman_saya')}"
+            f"{reverse('google_login')}?{urlencode({'process': process, 'next': tujuan})}"
         )
         self.assertEqual(start.status_code, 302)
         target = urlparse(start["Location"])
@@ -107,6 +108,35 @@ class GoogleTests(TestCase):
         self.client.post(reverse("account_logout"))
         self.assertRedirects(self.google(email="lain@example.com"), reverse("orang_tua"))
         self.assertFalse(parent.groups.filter(name=GURU).exists())
+
+    def test_google_account_must_match_chosen_role(self):
+        self.google(peran="guru")
+        self.client.post(reverse("lengkapi_guru"), self.data)
+        self.client.post(reverse("account_logout"))
+        self.assertRedirects(self.google(peran="guru"), reverse("guru"))
+        self.client.post(reverse("account_logout"))
+        for peran in ["orang_tua", "murid"]:
+            with self.subTest(peran):
+                resp = self.google(peran=peran)
+                self.assertRedirects(resp, f"{reverse('account_login')}?peran={peran}&akun=guru")
+                self.assertContains(resp, "Akun tadi terdaftar sebagai <b>guru</b>")
+                self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_only_teacher_can_sign_up_with_google(self):
+        for peran in ["orang_tua", "murid"]:
+            with self.subTest(peran):
+                self.assertContains(self.google(peran=peran), "Akun belum terhubung")
+                self.assertFalse(User.objects.exists())
+        self.assertRedirects(self.google(peran="guru"), reverse("lengkapi_guru"))
+
+    def test_student_page_has_no_google_button(self):
+        for peran, ada in [("guru", True), ("orang_tua", True), ("murid", False), ("", True)]:
+            with self.subTest(peran):
+                resp = self.client.get(reverse("account_login"), {"peran": peran})
+                self.assertEqual("dengan Google" in resp.content.decode(), ada)
+
+    def test_google_always_asks_which_account(self):
+        self.assertIn("prompt=select_account", self.client.post(reverse("google_login"))["Location"])
 
     def test_connections_page_opens(self):
         self.client.force_login(self.user("ortu", ORANG_TUA))

@@ -102,6 +102,29 @@ class RoleTests(TestCase):
                 self.assertRedirects(self.login(page), reverse(page))
                 self.client.post(reverse("account_logout"))
 
+    def test_chosen_role_must_match_account(self):
+        for group, page in ROLE_PAGES.items():
+            make_user(page, group)
+            for peran in ROLE_PAGES.values():
+                with self.subTest(akun=page, peran=peran):
+                    resp = self.login(page, peran=peran)
+                    if peran == page:
+                        self.assertRedirects(resp, reverse(page))
+                        self.client.post(reverse("account_logout"))
+                    else:
+                        self.assertRedirects(resp, f"{reverse('account_login')}?peran={peran}&akun={page}")
+                        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_account_without_role_cannot_use_chosen_role(self):
+        make_user("bob")
+        resp = self.login("bob", peran="murid")
+        self.assertContains(resp, "Akun tadi terdaftar sebagai <b>pengguna lain</b>")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_unknown_role_is_ignored(self):
+        make_user("rina", GURU)
+        self.assertRedirects(self.login("rina", peran="https://example.org"), reverse("guru"))
+
     def test_login_without_role_opens_home(self):
         make_user("bob")
         self.assertRedirects(self.login("bob"), reverse("home"))

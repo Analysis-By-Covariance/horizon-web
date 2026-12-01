@@ -6,14 +6,20 @@ ORANG_TUA = "Orang Tua"
 MURID = "Murid"
 
 ROLE_URL_NAMES = {GURU: "guru", ORANG_TUA: "orang_tua", MURID: "murid"}
+PERAN = {url_name: group for group, url_name in ROLE_URL_NAMES.items()}
 
 
-def role_url(user):
+def role_name(user):
     names = set(user.groups.values_list("name", flat=True))
     for group, url_name in ROLE_URL_NAMES.items():
         if group in names:
-            return reverse(url_name)
+            return url_name
     return None
+
+
+def role_url(user):
+    name = role_name(user)
+    return reverse(name) if name else None
 
 
 def landing_url(user):

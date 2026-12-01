@@ -1,23 +1,24 @@
 {% extends "layout.html" %}
-{% load static %}
+{% load static peran %}
 {% block head_title %}Masuk - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}"><link rel="stylesheet" href="{% static 'css/login.css' %}">{% endblock %}
 {% block navbar %}{% include "components/header_back.html" %}{% endblock %}
 {% block kelas %}form{% endblock %}
 {% block body %}
-{% url 'halaman_saya' as halaman_saya %}
+{% halaman_peran request.GET.peran as tujuan %}
 <div class="wrap">
   <h1>Masuk{% if request.GET.peran == 'guru' %} sebagai guru{% elif request.GET.peran == 'orang_tua' %} sebagai orang tua{% elif request.GET.peran == 'murid' %} sebagai murid{% endif %}</h1>
+  {% if request.GET.akun %}<p class="notice">Akun tadi terdaftar sebagai <b>{% if request.GET.akun == 'guru' %}guru{% elif request.GET.akun == 'orang_tua' %}orang tua{% elif request.GET.akun == 'murid' %}murid{% else %}pengguna lain{% endif %}</b>. Masuk dengan akun yang sesuai, atau <a class="link" href="{% url 'masuk' %}">pilih peran lain</a>.</p>{% endif %}
   <form method="post" action="{% url 'account_login' %}{% if request.GET.peran %}?peran={{ request.GET.peran|urlencode }}{% endif %}">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
     <label class="field">Email atau username{{ form.login }}{{ form.login.errors }}</label>
     <label class="field">Kata sandi{{ form.password }}{{ form.password.errors }}</label>
     {% if form.remember %}<label class="agree">{{ form.remember }}<span>Ingat saya</span></label>{% endif %}
-    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value|default:halaman_saya }}">
+    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value|default:tujuan }}">
     <button class="btn" type="submit">Masuk</button>
   </form>
-  {% include "components/social.html" with aksi="Masuk" %}
+  {% if request.GET.peran != 'murid' %}{% include "components/social.html" with aksi="Masuk" %}{% endif %}
   <p class="have"><a class="link" href="{% url 'account_reset_password' %}">Lupa kata sandi?</a></p>
   <p class="have">Guru belum punya akun? <a class="link" href="{% url 'daftar' %}">Daftar</a></p>
 </div>

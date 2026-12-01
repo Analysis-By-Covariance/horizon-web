@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% load static %}
+{% load static peran %}
 {% block head_title %}Daftar - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
 {% block navbar %}{% include "components/header_back.html" %}{% endblock %}
@@ -19,6 +19,7 @@
     {{ redirect_field }}
     <button class="btn" type="submit">Daftar</button>
   </form>
+  {% halaman_peran 'guru' as tujuan %}
   {% include "components/social.html" with aksi="Daftar" %}
   <p class="have">Sudah punya akun? <a class="link" href="{% url 'masuk' %}">Masuk</a></p>
 </div>

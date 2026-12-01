@@ -123,7 +123,7 @@ LOGIN_REDIRECT_URL = "/"
 # https://docs.allauth.org/en/latest/account/configuration.html
 
 ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
-SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "binar.adapters.SocialAccountAdapter"
 
 ACCOUNT_LOGIN_METHODS = {"email", "username"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
@@ -155,7 +155,7 @@ SOCIALACCOUNT_PROVIDERS = {
     "google": {
         **_oauth_app("GOOGLE"),
         "SCOPE": ["profile", "email"],
-        "AUTH_PARAMS": {"access_type": "online"},
+        "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
     },
     "github": {
         **_oauth_app("GITHUB"),
