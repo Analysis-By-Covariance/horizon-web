@@ -1,13 +1,11 @@
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.views.generic import FormView, TemplateView, View
 
 from .. import layanan
-from ..forms import (
-    TambahMuridForm,
-    TambahOrangTuaForm,
-)
+from ..forms import RekomendasiForm, TambahMuridForm, TambahOrangTuaForm, UbahMuridForm
 from ..mixins import RoleRequiredMixin
 from ..roles import GURU, has_role
 from .umum import HasilMixin, murid_lengkap
@@ -128,6 +126,62 @@ class AturMuridView(MuridGuruMixin, TemplateView):
         return redirect("akun_baru")
 
 
+class UbahMuridView(MuridGuruMixin, FormView):
+    template_name = "guru/ubah_murid.html"
+    form_class = UbahMuridForm
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "instance": self.get_murid()}
+
+    def form_valid(self, form):
+        murid = form.save()
+        murid.user.display_name = murid.nama
+        murid.user.save(update_fields=["display_name"])
+        return redirect("atur_murid", pk=murid.pk)
+
+
+class HapusMuridView(MuridGuruMixin, TemplateView):
+    template_name = "guru/hapus.html"
+
+    def get_context_data(self, **kwargs):
+        murid = self.get_murid()
+        return super().get_context_data(
+            nama=murid.nama,
+            pesan="Akun murid, hasil skrining, rekomendasi, dan latihannya akan dihapus.",
+            batal=reverse("atur_murid", args=[murid.pk]),
+            **kwargs,
+        )
+
+    def post(self, request, *args, **kwargs):
+        layanan.hapus_murid(self.get_murid())
+        return redirect("guru")
+
+
+class HapusOrangTuaView(RoleRequiredMixin, TemplateView):
+    template_name = "guru/hapus.html"
+    role = GURU
+
+    def get_orang_tua(self):
+        orang_tua = get_object_or_404(
+            layanan.orang_tua_guru(self.request.user), pk=self.kwargs["pk"]
+        )
+        if orang_tua.murid_orang_tua.filter(guru=self.request.user).exists():
+            raise Http404
+        return orang_tua
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            nama=str(self.get_orang_tua()),
+            pesan="Orang tua ini akan dihapus dari daftar Anda.",
+            batal=reverse("guru"),
+            **kwargs,
+        )
+
+    def post(self, request, *args, **kwargs):
+        layanan.lepas_orang_tua(request.user, self.get_orang_tua())
+        return redirect("guru")
+
+
 class AkunBaruView(RoleRequiredMixin, TemplateView):
     template_name = "guru/akun_baru.html"
     role = GURU
@@ -143,6 +197,41 @@ class AkunBaruView(RoleRequiredMixin, TemplateView):
 
 class DetailMuridView(HasilMixin, MuridGuruMixin, TemplateView):
     tempat = "kelas"
+
+
+class RekomendasiView(MuridGuruMixin, FormView):
+    template_name = "guru/rekomendasi.html"
+    form_class = RekomendasiForm
+
+    def dispatch(self, request, *args, **kwargs):
+        if has_role(request.user, GURU):
+            self.murid = self.get_murid()
+            if not self.murid.disetujui:
+                raise Http404
+            self.skrining = get_object_or_404(
+                self.murid.skrining.select_related("rekomendasi").prefetch_related("hasil"),
+                pk=kwargs["skrining"],
+            )
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "skrining": self.skrining}
+
+    def get_context_data(self, **kwargs):
+        rekomendasi = getattr(self.skrining, "rekomendasi", None)
+        return super().get_context_data(
+            murid=self.murid,
+            skrining=self.skrining,
+            terkirim=bool(rekomendasi and rekomendasi.dikirim),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        layanan.simpan_rekomendasi(
+            self.skrining, self.request.user, form.cleaned_data, "kirim" in self.request.POST
+        )
+        url = reverse("detail_murid", args=[self.murid.pk])
+        return redirect(f"{url}?skrining={self.skrining.pk}")
 
 
 class DetailOrangTuaView(MuridGuruMixin, TemplateView):

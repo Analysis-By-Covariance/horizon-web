@@ -94,6 +94,10 @@ class Murid(models.Model):
         return next(iter(self.skrining.all()), None)
 
     @property
+    def rekomendasi_terakhir(self):
+        return getattr(self.skrining_terakhir, "rekomendasi", None)
+
+    @property
     def ada_hasil(self):
         return self.disetujui and self.skrining_terakhir is not None
 
@@ -147,3 +151,89 @@ class HasilAspek(models.Model):
 
     def __str__(self):
         return f"{self.get_aspek_display()}: {self.get_status_display()}"
+
+
+class Rekomendasi(models.Model):
+    class Langkah(models.TextChoices):
+        DAMPINGI = "dampingi", "Lanjutkan pendampingan di rumah dan sekolah"
+        ULANG = "ulang", "Ulangi skrining"
+        BERTEMU = "bertemu", "Bertemu guru di sekolah"
+        AHLI = "ahli", "Konsultasi dengan psikolog atau dokter"
+
+    skrining = models.OneToOneField(
+        Skrining, on_delete=models.CASCADE, related_name="rekomendasi"
+    )
+    guru = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="rekomendasi"
+    )
+    langkah = models.CharField(max_length=10, choices=Langkah)
+    tanggal = models.DateField(null=True, blank=True)
+    saran = models.JSONField(default=dict, blank=True)
+    catatan = models.TextField(blank=True, max_length=1000)
+    dibuat = models.DateTimeField(auto_now_add=True)
+    dikirim = models.DateTimeField(null=True, blank=True)
+    dibaca = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name_plural = "rekomendasi"
+
+    def __str__(self):
+        return f"Rekomendasi {self.skrining}"
+
+    @property
+    def status(self):
+        if not self.dikirim:
+            return "draf"
+        return "dibaca" if self.dibaca else "terkirim"
+
+
+class Latihan(models.Model):
+    class Game(models.TextChoices):
+        PERHATIAN = "perhatian", "Cari bintang"
+        FLEKSIBEL = "fleksibel", "Sortir kartu"
+        MEMORI = "memori", "Urutan kotak"
+
+    rekomendasi = models.ForeignKey(
+        Rekomendasi, on_delete=models.CASCADE, related_name="latihan"
+    )
+    game = models.CharField(max_length=10, choices=Game)
+    target = models.PositiveSmallIntegerField(default=3)
+    aktif = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["pk"]
+        verbose_name_plural = "latihan"
+        constraints = [
+            models.UniqueConstraint(fields=["rekomendasi", "game"], name="binar_latihan_unik")
+        ]
+
+    def __str__(self):
+        return self.get_game_display()
+
+    @property
+    def selesai(self):
+        return len(self.sesi.all())
+
+    @property
+    def terakhir(self):
+        return next(iter(self.sesi.all()), None)
+
+    @property
+    def tuntas(self):
+        return self.selesai >= self.target
+
+
+class SesiLatihan(models.Model):
+    latihan = models.ForeignKey(Latihan, on_delete=models.CASCADE, related_name="sesi")
+    kode = models.UUIDField(unique=True)
+    tepat = models.PositiveIntegerField()
+    total = models.PositiveIntegerField()
+    durasi = models.PositiveIntegerField(default=0)
+    selesai = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-selesai", "-pk"]
+        verbose_name_plural = "sesi latihan"
+
+    def __str__(self):
+        return f"{self.latihan} ({self.tepat}/{self.total})"

@@ -1,13 +1,14 @@
 from django.urls import path
 from django.views.generic import TemplateView
 
-from .views import akun, guru, orang_tua, skrining
+from .views import akun, guru, orang_tua, skrining, umum
 
 urlpatterns = [
     path("cara-kerja/", TemplateView.as_view(template_name="umum/cara_kerja.html"), name="cara_kerja"),
     path("faq/", TemplateView.as_view(template_name="umum/faq.html"), name="faq"),
     path("legal/", TemplateView.as_view(template_name="umum/legal.html"), name="legal"),
     path("demo/", skrining.DemoView.as_view(), name="demo"),
+    path("demo/hasil/", umum.ContohHasilView.as_view(), name="contoh_hasil"),
     path("masuk/", akun.MasukView.as_view(), name="masuk"),
     path("daftar/", akun.DaftarGuruView.as_view(), name="daftar"),
     path("daftar/lengkapi/", akun.LengkapiGuruView.as_view(), name="lengkapi_guru"),
@@ -22,6 +23,10 @@ urlpatterns = [
     path("guru/akun-baru/", guru.AkunBaruView.as_view(), name="akun_baru"),
     path("guru/murid/<int:pk>/", guru.DetailMuridView.as_view(), name="detail_murid"),
     path("guru/murid/<int:pk>/atur/", guru.AturMuridView.as_view(), name="atur_murid"),
+    path("guru/murid/<int:pk>/ubah/", guru.UbahMuridView.as_view(), name="ubah_murid"),
+    path("guru/murid/<int:pk>/hapus/", guru.HapusMuridView.as_view(), name="hapus_murid"),
+    path("guru/murid/<int:pk>/rekomendasi/<int:skrining>/", guru.RekomendasiView.as_view(), name="rekomendasi"),
+    path("guru/orang-tua/<int:pk>/hapus/", guru.HapusOrangTuaView.as_view(), name="hapus_orang_tua"),
     path("guru/orang-tua/<int:pk>/", guru.DetailOrangTuaView.as_view(), name="detail_orang_tua"),
     path("orang-tua/", orang_tua.OrangTuaView.as_view(), name="orang_tua"),
     path("orang-tua/guru/", orang_tua.ProfilGuruView.as_view(), name="profil_guru"),
@@ -31,4 +36,6 @@ urlpatterns = [
     path("murid/", skrining.MuridView.as_view(), name="murid"),
     path("skrining/<int:pk>/", skrining.SkriningView.as_view(), name="skrining"),
     path("skrining/<int:pk>/kirim/", skrining.KirimSkriningView.as_view(), name="kirim_skrining"),
+    path("latihan/<int:pk>/", skrining.LatihanView.as_view(), name="latihan"),
+    path("latihan/<int:pk>/kirim/", skrining.KirimLatihanView.as_view(), name="kirim_latihan"),
 ]

@@ -1,0 +1,13 @@
+<div class="list perkembangan">
+  <h2>Perkembangan</h2>
+  <div class="tabel" tabindex="0" role="region" aria-label="Perkembangan hasil skrining">
+    <table>
+      <thead><tr><th scope="col">Aspek</th>{% for s in perkembangan.kolom %}<th scope="col">{{ s.selesai|date:"j M Y" }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for nama, isi in perkembangan.baris %}
+        <tr><th scope="row">{{ nama }}</th>{% for h in isi %}<td>{% if h %}<span class="state{% if h.status == 'tidak_dinilai' %} wait{% else %} {{ h.status }}{% endif %}">{{ h.get_status_display }}</span>{% else %}<span class="sub">Belum ada</span>{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

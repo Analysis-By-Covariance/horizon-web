@@ -18,6 +18,16 @@
     {% if murid.izin_kamera %}<li><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#kamera"></use></svg></span>Nyalakan kamera</li>{% endif %}
     <li><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#main"></use></svg></span>Main</li>
   </ol>
+  {% if latihan %}
+  <section class="wrap latihan">
+    <h2>Latihan dari guru</h2>
+    <ul>
+      {% for l in latihan %}
+      <li><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#{% if l.game == 'fleksibel' %}kartu{% else %}{{ l.game }}{% endif %}"></use></svg></span><div><b>{{ l }}</b><span>{{ l.selesai }} dari {{ l.target }} kali</span></div>{% if l.tuntas %}<span class="beres">Selesai!</span>{% else %}<a class="btn" href="{% url 'latihan' l.pk %}">Main</a>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   <p class="stop">Boleh berhenti kapan saja.</p>
 {% endblock %}
 {% block footer %}{% endblock %}

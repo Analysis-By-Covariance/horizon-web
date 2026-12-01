@@ -6,6 +6,8 @@ const JEDA = 100;
 const ACUAN = 10;
 const DERAJAT = 180 / Math.PI;
 
+const bahuTerlihat = titik => !!titik && [0, 11, 12].every(i => titik[i] && (titik[i].visibility ?? 1) > 0.5);
+
 const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 export class Pencatat {
@@ -31,7 +33,7 @@ export class Pencatat {
 
   catat(titik, waktu) {
     this.frame += 1;
-    const jelas = titik && [0, 11, 12].every(i => titik[i] && (titik[i].visibility ?? 1) > 0.5);
+    const jelas = bahuTerlihat(titik);
     const lebar = jelas ? Math.hypot(titik[11].x - titik[12].x, titik[11].y - titik[12].y) : 0;
     if (lebar < 0.02) {
       this.akhir = null;
@@ -46,6 +48,22 @@ export class Pencatat {
       this.detik += (waktu - this.akhir.waktu) / 1000;
     }
     this.akhir = { x, y, waktu };
+  }
+
+  arah(bentuk, matriks) {
+    const nilai = n => bentuk[n] || 0;
+    return [
+      Math.atan2(matriks[8], matriks[10]) * DERAJAT,
+      Math.atan2(matriks[9], Math.hypot(matriks[8], matriks[10])) * DERAJAT,
+      (nilai('eyeLookOutRight') - nilai('eyeLookInRight') + nilai('eyeLookInLeft') - nilai('eyeLookOutLeft')) / 2,
+      (nilai('eyeLookUpLeft') + nilai('eyeLookUpRight') - nilai('eyeLookDownLeft') - nilai('eyeLookDownRight')) / 2,
+    ];
+  }
+
+  siapkan(bentuk, matriks) {
+    this.awal.push(this.arah(bentuk, matriks));
+    if (this.awal.length > ACUAN) this.awal.shift();
+    if (this.awal.length === ACUAN) this.acuan = this.awal[0].map((_, i) => median(this.awal.map(a => a[i])));
   }
 
   catatWajah(bentuk, matriks, waktu) {
@@ -66,18 +84,11 @@ export class Pencatat {
       return;
     }
     this.pejamSejak = null;
-    const arah = [
-      Math.atan2(matriks[8], matriks[10]) * DERAJAT,
-      Math.atan2(matriks[9], Math.hypot(matriks[8], matriks[10])) * DERAJAT,
-      (nilai('eyeLookOutRight') - nilai('eyeLookInRight') + nilai('eyeLookInLeft') - nilai('eyeLookOutLeft')) / 2,
-      rata('eyeLookUp') - rata('eyeLookDown'),
-    ];
     if (!this.acuan) {
-      this.awal.push(arah);
-      if (this.awal.length >= ACUAN) this.acuan = arah.map((_, i) => median(this.awal.map(a => a[i])));
+      this.siapkan(bentuk, matriks);
       return;
     }
-    const [putar, angguk, samping, tegak] = arah.map((v, i) => Math.abs(v - this.acuan[i]));
+    const [putar, angguk, samping, tegak] = this.arah(bentuk, matriks).map((v, i) => Math.abs(v - this.acuan[i]));
     this.dinilai += 1;
     const kepala = putar > 25 || angguk > 22;
     const mata = putar < 12 && angguk < 12 && (samping > 0.4 || tegak > 0.5);
@@ -135,26 +146,40 @@ export async function buka(video) {
   let aktif = false;
   let terakhir = -1;
   let giliran = 0;
+  const jam = () => {
+    terakhir = Math.max(performance.now(), terakhir + 1);
+    return terakhir;
+  };
+  const bacaBadan = waktu => {
+    const keluar = badan.detectForVideo(video, waktu);
+    const titik = keluar.landmarks[0];
+    keluar.close?.();
+    return titik;
+  };
+  const bacaWajah = waktu => {
+    const keluar = muka.detectForVideo(video, waktu);
+    const bentuk = keluar.faceBlendshapes[0]?.categories;
+    return [
+      bentuk && Object.fromEntries(bentuk.map(b => [b.categoryName, b.score])),
+      keluar.facialTransformationMatrixes[0]?.data,
+    ];
+  };
   const timer = setInterval(() => {
     if (!aktif || document.hidden || video.readyState < 2) return;
-    const waktu = Math.max(performance.now(), terakhir + 1);
-    terakhir = waktu;
+    const waktu = jam();
     giliran += 1;
-    if (giliran % 2) {
-      const keluar = badan.detectForVideo(video, waktu);
-      pencatat.catat(keluar.landmarks[0], waktu);
-      keluar.close?.();
-    } else if (muka) {
-      const keluar = muka.detectForVideo(video, waktu);
-      const bentuk = keluar.faceBlendshapes[0]?.categories;
-      pencatat.catatWajah(
-        bentuk && Object.fromEntries(bentuk.map(b => [b.categoryName, b.score])),
-        keluar.facialTransformationMatrixes[0]?.data,
-        waktu,
-      );
-    }
+    if (giliran % 2) pencatat.catat(bacaBadan(waktu), waktu);
+    else if (muka) pencatat.catatWajah(...bacaWajah(waktu), waktu);
   }, JEDA);
   return {
+    periksa() {
+      if (video.readyState < 2) return { wajah: false, bahu: false };
+      const bahu = bahuTerlihat(bacaBadan(jam()));
+      if (!muka) return { wajah: bahu, bahu };
+      const [bentuk, matriks] = bacaWajah(jam());
+      if (bentuk && matriks) pencatat.siapkan(bentuk, matriks);
+      return { wajah: !!bentuk, bahu };
+    },
     mulai() { aktif = true; },
     jeda() {
       aktif = false;

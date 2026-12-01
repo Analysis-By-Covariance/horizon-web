@@ -2,14 +2,19 @@
 {% load static %}
 {% block head_title %}{{ murid.nama }} - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/guru.css' %}"><link rel="stylesheet" href="{% static 'css/detail_murid.css' %}">{% endblock %}
-{% block navbar %}{% if tempat == 'rumah' %}{% include "components/header_detail.html" with kembali='orang_tua' %}{% else %}{% include "components/header_detail.html" %}{% endif %}{% endblock %}
+{% block navbar %}{% if contoh %}{% include "components/header_public.html" %}{% elif tempat == 'rumah' %}{% include "components/header_detail.html" with kembali='orang_tua' %}{% else %}{% include "components/header_detail.html" %}{% endif %}{% endblock %}
 {% block kelas %}aplikasi{% endblock %}
 {% block body %}
 <section class="hero" id="hero"><div class="wrap">
   <div class="text">
     <h1>{{ murid.nama }}</h1>
     <p class="lead">{{ murid.usia }} tahun, Kelas {{ murid.kelas }}. Skrining {{ skrining.selesai|date:"j F Y" }}.</p>
+    {% if contoh %}
+    <p class="pilih-tampilan"><a href="?sebagai=guru"{% if tempat == 'kelas' %} aria-current="true"{% endif %}>Tampilan guru</a><a href="?sebagai=orang_tua"{% if tempat == 'rumah' %} aria-current="true"{% endif %}>Tampilan orang tua</a></p>
+    <p class="eg">Contoh tampilan. Semua data hanya contoh.</p>
+    {% else %}
     <div class="actions"><button class="btn cetak" type="button">Unduh hasil</button>{% if tempat == 'rumah' %}<a class="btn" href="mailto:{{ murid.guru.email }}">Hubungi guru</a>{% else %}<a class="btn" href="mailto:{{ murid.orang_tua.email }}">Hubungi orang tua</a>{% endif %}</div>
+    {% endif %}
   </div>
   <div class="list">
     <h2>Ringkasan</h2>
@@ -27,6 +32,8 @@
       {% endfor %}
     </div>
   </div>
+  {% include "components/rekomendasi.html" %}
+  {% if not rekomendasi %}
   <div class="list tips">
     <h2>Saran di {{ tempat }}</h2>
     <ul>
@@ -38,6 +45,9 @@
     </ul>
     {% if saran %}<p class="eg">{% if skrining.saran_sumber == 'ai' %}Dipilih AI dari daftar saran BINAR.{% else %}Diambil dari daftar saran BINAR.{% endif %} Daftar ini belum ditinjau psikolog.</p>{% endif %}
   </div>
+  {% endif %}
+  {% if perkembangan.kolom|length > 1 %}{% include "components/perkembangan.html" %}{% endif %}
+  {% if not contoh %}
   <div class="list riwayat">
     <h2>Riwayat skrining</h2>
     <ul>
@@ -53,6 +63,7 @@
       <li><div><b>Izin kamera</b>{% if murid.izin_kamera %}<span class="state ready">Diizinkan</span>{% else %}<span class="state">Tidak diizinkan</span>{% endif %}</div></li>
     </ul>
   </div>
+  {% endif %}
 </div></section>
 {% endblock %}
 {% block page_js %}<script src="{% static 'js/cetak.js' %}"></script>{% endblock %}

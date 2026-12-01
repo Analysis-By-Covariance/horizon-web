@@ -328,3 +328,14 @@ def nilai(data, usia, izin_kamera):
     _cek(any(h["status"] != S.TIDAK_DINILAI for h in hasil))
     hasil.append(_gerak(data["kamera"], usia, izin_kamera))
     return hasil
+
+
+MIN_LATIHAN = {A.PERHATIAN: 12, A.FLEKSIBEL: 8, A.MEMORI: 2}
+
+
+def hitung_latihan(data, game):
+    trial, durasi = data["game"].get(game, ([], 0))
+    _cek(len(trial) >= MIN_LATIHAN[game])
+    fungsi = {A.PERHATIAN: _perhatian, A.FLEKSIBEL: _fleksibel, A.MEMORI: _memori}[game]
+    hasil = fungsi(trial, 8)
+    return {"tepat": hasil["tepat"], "total": hasil["total"], "durasi": durasi}

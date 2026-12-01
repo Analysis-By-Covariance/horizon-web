@@ -1,4 +1,5 @@
 import secrets
+import uuid
 
 from allauth.utils import generate_unique_username
 from django.contrib.auth import get_user_model
@@ -7,7 +8,16 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import HasilAspek, HubunganGuru, Murid, SandiAwal, Skrining
+from .models import (
+    HasilAspek,
+    HubunganGuru,
+    Latihan,
+    Murid,
+    Rekomendasi,
+    SandiAwal,
+    SesiLatihan,
+    Skrining,
+)
 from .roles import MURID, ORANG_TUA
 from .skrining import penilaian, saran
 
@@ -23,11 +33,15 @@ def sandi_acak():
     return f"{secrets.choice(KATA)}-{secrets.choice(KATA)}-{secrets.randbelow(9000) + 1000}"
 
 
+def kode_baru():
+    return uuid.uuid4()
+
+
 def _grup(user, nama):
     user.groups.add(Group.objects.get_or_create(name=nama)[0])
 
 
-def _buat_akun(email, nama, sandi, grup):
+def buat_akun(email, nama, sandi, grup):
     user = User.objects.create_user(
         generate_unique_username([email.split("@")[0], nama, "akun"]),
         email,
@@ -68,7 +82,7 @@ def orang_tua_guru(guru):
 def tambah_orang_tua(guru, data, orang_tua=None):
     baru = orang_tua is None
     if baru:
-        orang_tua = _buat_akun(data["email"], data["nama"], data["sandi"], ORANG_TUA)
+        orang_tua = buat_akun(data["email"], data["nama"], data["sandi"], ORANG_TUA)
         SandiAwal.objects.create(user=orang_tua, guru=guru)
     HubunganGuru.objects.get_or_create(guru=guru, orang_tua=orang_tua)
     return orang_tua, baru
@@ -76,7 +90,7 @@ def tambah_orang_tua(guru, data, orang_tua=None):
 
 @transaction.atomic
 def tambah_murid(guru, data):
-    akun = _buat_akun(data["email"], data["nama"], data["sandi"], MURID)
+    akun = buat_akun(data["email"], data["nama"], data["sandi"], MURID)
     return Murid.objects.create(
         user=akun,
         guru=guru,
@@ -114,3 +128,62 @@ def simpan_skrining(murid, isi):
     if skrining.murid_id != murid.pk:
         raise penilaian.DataTidakValid
     return skrining
+
+
+@transaction.atomic
+def simpan_rekomendasi(skrining, guru, data, kirim):
+    isi = {nama: data[nama] for nama in ("langkah", "tanggal", "catatan", "saran")}
+    rekomendasi, _ = Rekomendasi.objects.update_or_create(
+        skrining=skrining, defaults={"guru": guru, **isi}
+    )
+    if kirim or rekomendasi.dikirim:
+        rekomendasi.dikirim = timezone.now()
+        rekomendasi.dibaca = None
+        rekomendasi.save(update_fields=["dikirim", "dibaca"])
+    for game, target in data["latihan"].items():
+        latihan = rekomendasi.latihan.filter(game=game).first()
+        if target:
+            Latihan.objects.update_or_create(
+                rekomendasi=rekomendasi, game=game, defaults={"target": target, "aktif": True}
+            )
+        elif latihan and latihan.sesi.exists():
+            latihan.aktif = False
+            latihan.save(update_fields=["aktif"])
+        elif latihan:
+            latihan.delete()
+    return rekomendasi
+
+
+def latihan_murid(murid):
+    rekomendasi = (
+        Rekomendasi.objects.filter(skrining__murid=murid, dikirim__isnull=False)
+        .order_by("-skrining__selesai", "-skrining__pk")
+        .first()
+    )
+    if rekomendasi is None:
+        return []
+    return list(rekomendasi.latihan.filter(aktif=True).prefetch_related("sesi"))
+
+
+def simpan_latihan(latihan, isi):
+    data = penilaian.baca(isi)
+    nilai = penilaian.hitung_latihan(data, latihan.game)
+    sesi, _ = SesiLatihan.objects.get_or_create(
+        kode=data["kode"], defaults={"latihan": latihan, **nilai}
+    )
+    if sesi.latihan_id != latihan.pk:
+        raise penilaian.DataTidakValid
+    return sesi
+
+
+@transaction.atomic
+def hapus_murid(murid):
+    murid.user.delete()
+
+
+@transaction.atomic
+def lepas_orang_tua(guru, orang_tua):
+    HubunganGuru.objects.filter(guru=guru, orang_tua=orang_tua).delete()
+    baru = SandiAwal.objects.filter(user=orang_tua, guru=guru).exists()
+    if baru and not orang_tua.guru_terhubung.exists() and not orang_tua.murid_orang_tua.exists():
+        orang_tua.delete()

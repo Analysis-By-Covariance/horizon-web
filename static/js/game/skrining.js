@@ -1,9 +1,12 @@
 (() => {
   const akar = document.getElementById('skrining');
   const demo = akar.hasAttribute('data-demo');
+  const modeLatihan = akar.dataset.latihan || '';
+  const singkat = demo || modeLatihan !== '';
   const izin = akar.hasAttribute('data-kamera');
   const layar = akar.querySelector('.layar');
   const langkah = akar.querySelector('.langkah');
+  const tahap = akar.querySelector('.tahap');
   const video = akar.querySelector('video');
   const berhenti = akar.querySelector('.berhenti');
   const lewati = akar.querySelector('.lewati');
@@ -65,12 +68,10 @@
   const klik = (tombol) =>
     tunggu(new Promise((r) => tombol.addEventListener('click', r, { once: true })));
 
-  /* ========================================================================
-     TEXT-TO-SPEECH (TOMBOL DENGARKAN)
-     ======================================================================== */
+  // Text-to-speech
   const bicara = () => {
     if (!('speechSynthesis' in window)) return;
-    const teks = [...layar.querySelectorAll('h1, p')]
+    const teks = [...layar.querySelectorAll('h1, p, .daftar-game li, .siap')]
       .map((e) => e.textContent.trim())
       .join(' ');
     const kata = new SpeechSynthesisUtterance(teks);
@@ -84,9 +85,7 @@
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   };
 
-  /* ========================================================================
-     HELPER TAMPILAN
-     ======================================================================== */
+  // Helper tampilan
   const tampil = (judulHTML, teks, isi, tombol) => {
     layar.innerHTML = `
       <h1 tabindex="-1">${judulHTML}</h1>
@@ -102,9 +101,7 @@
     while (document.hidden) await tunggu(tidur(200));
   };
 
-  /* ========================================================================
-     GAME 1: CARI BINTANG (GO / NO-GO — ANTI-SPAM, 1000ms + GRACE 300ms)
-     ======================================================================== */
+  // Game 1: cari bintang
   const satuStimulusG1 = async (bentuk, target, lama, jeda, graceMs = 300) => {
     for (;;) {
       await terlihat();
@@ -247,7 +244,7 @@
     const pesanUtama = layar.querySelector('.petunjuk');
     const maju = layar.querySelector('.maju i');
     // Demo: 3 blok x 6 = 18 gambar | Full: 3 blok x 20 = 60 gambar (~2 menit)
-    const daftar = buatUrutanBintang(demo ? 6 : 20);
+    const daftar = buatUrutanBintang(singkat ? 6 : 20);
     const trial = [];
     data.game.perhatian = { trial, durasi: 0 };
 
@@ -282,11 +279,9 @@
 
   };
 
-  /* ========================================================================
-     GAME 2: SORTIR KARTU (FLEKSIBILITAS KOGNITIF — ATURAN BERGANTI)
-     ======================================================================== */
+  // Game 2: sortir kartu
   const buatDekSortir = (fase) => {
-    const jumlah = demo ? 6 : 12;
+    const jumlah = singkat ? 6 : 12;
     const pool =
       fase === 1
         ? [
@@ -458,9 +453,7 @@
 
   };
 
-  /* ========================================================================
-     GAME 3: INGAT URUTAN KOTAK (SPATIAL SPAN — MEMORI KERJA)
-     ======================================================================== */
+  // Game 3: ingat urutan kotak
   const gameMemori = async () => {
     const ilustrasi = `
       <div class="contoh">
@@ -560,7 +553,7 @@
     };
 
     try {
-      for (let panjang = 2; panjang <= (demo ? 5 : 8); panjang++) {
+      for (let panjang = 2; panjang <= (singkat ? 5 : 8); panjang++) {
         let berhasil = false;
         for (let coba = 0; coba < 2; coba++) {
           const benar = await mainSatuPutaran(panjang);
@@ -580,14 +573,67 @@
   };
 
   const GAME = [
-    ['perhatian', gameCariBintang],
-    ['fleksibel', gameSortirKartu],
-    ['memori', gameMemori],
-  ];
+    ['perhatian', gameCariBintang, 'Cari bintang'],
+    ['fleksibel', gameSortirKartu, 'Sortir kartu'],
+    ['memori', gameMemori, 'Urutan kotak'],
+  ].filter(([kode]) => !modeLatihan || kode === modeLatihan);
 
-  /* ========================================================================
-     INTEGRASI KAMERA (kamera.mjs) & PENYIMPANAN BACKEND DJANGO
-     ======================================================================== */
+  const tandaiTahap = (ke) => {
+    tahap.hidden = ke < 0 || GAME.length < 2;
+    tahap.innerHTML = GAME.map(([, , nama], i) => {
+      const kelas = i < ke ? 'lewat' : i === ke ? 'kini' : '';
+      return `<li class="${kelas}"${i === ke ? ' aria-current="step"' : ''}>${nama}</li>`;
+    }).join('');
+  };
+
+  const pembuka = () => {
+    if (modeLatihan) {
+      return tampil(
+        `Latihan <span class="gold-underline">${GAME[0][2].toLowerCase()}.</span>`,
+        'Main pelan-pelan, ya. Kamu boleh berhenti kapan saja.',
+        '',
+        'Mulai'
+      );
+    }
+    const tombol = tampil(
+      'Yuk, <span class="gold-underline">main</span> game!',
+      demo
+        ? 'Ini hanya contoh. Hasilnya tidak disimpan.'
+        : 'Ada 3 game singkat. Kamu boleh berhenti atau melewati game kapan saja.',
+      `<ol class="daftar-game">${GAME.map(([, , nama]) => `<li>${nama}</li>`).join('')}</ol>
+       <label class="siap"><input type="checkbox"> Aku sudah duduk nyaman dan siap.</label>`,
+      'Mulai'
+    );
+    tombol.disabled = true;
+    layar.querySelector('.siap input').onchange = (e) => {
+      tombol.disabled = !e.target.checked;
+    };
+    return tombol;
+  };
+
+  // Integrasi kamera
+  const periksaKamera = async () => {
+    const lanjut = tampil(
+      'Lihat ke layar, ya.',
+      'Geser dudukmu sampai wajah dan bahumu terlihat di kamera.',
+      '<p class="cek" aria-live="polite">Mencari wajahmu...</p>',
+      'Lanjut'
+    );
+    const cek = layar.querySelector('.cek');
+    const timer = setInterval(() => {
+      const { wajah, bahu } = kamera.periksa();
+      if (wajah && bahu) cek.textContent = 'Bagus, sudah terlihat!';
+      else cek.textContent = wajah ? 'Mundur sedikit supaya bahumu terlihat.' : 'Wajahmu belum terlihat.';
+    }, 400);
+    video.classList.add('besar');
+    try {
+      await klik(lanjut);
+    } finally {
+      clearInterval(timer);
+      video.classList.remove('besar');
+    }
+  };
+
   const siapkanKamera = async () => {
     if (!izin) return;
     const isi = `
@@ -631,8 +677,12 @@
         siap.then((k) => k.tutup(), () => {});
         throw e;
       });
-      if (kamera) video.hidden = false;
-      else siap.then((k) => k.tutup(), () => {});
+      if (kamera) {
+        video.hidden = false;
+        await periksaKamera();
+      } else {
+        siap.then((k) => k.tutup(), () => {});
+      }
     } catch (e) {
       if (e instanceof Dihentikan) throw e;
       kamera = null;
@@ -677,28 +727,18 @@
     }
   };
 
-  /* ========================================================================
-     ALUR UTAMA SESI PERMAINAN
-     ======================================================================== */
+  // Alur utama sesi permainan
   const jalan = async () => {
     try {
-      await klik(
-        tampil(
-          'Yuk, <span class="gold-underline">main</span> game!',
-          demo
-            ? 'Ini hanya contoh. Hasilnya tidak disimpan.'
-            : 'Ada 3 game singkat. Kamu boleh berhenti kapan saja.',
-          '',
-          'Mulai'
-        )
-      );
+      await klik(pembuka());
 
       berjalan = true;
       berhenti.hidden = false;
       await siapkanKamera();
 
       for (const [i, [kode, main]] of GAME.entries()) {
-        langkah.textContent = `Game ${i + 1} dari ${GAME.length}`;
+        langkah.textContent = modeLatihan ? 'Latihan' : `Game ${i + 1} dari ${GAME.length}`;
+        tandaiTahap(i);
         sedang = kode;
         lewati.hidden = false;
         try {
@@ -724,6 +764,7 @@
     diam();
     tutupKamera();
     langkah.textContent = '';
+    tandaiTahap(-1);
     berhenti.hidden = lewati.hidden = dengar.hidden = true;
 
     if (demo) {
@@ -735,7 +776,8 @@
           Hasil demo tidak disimpan. Untuk skrining, guru perlu mendaftar lalu menambahkan orang tua dan murid.
         </p>
         <div class="pilihan">
-          <a class="btn utama" href="${tujuanMasuk}">Masuk</a>
+          <a class="btn utama" href="${akar.dataset.contoh}">Lihat contoh hasil</a>
+          <a class="btn outline" href="${tujuanMasuk}">Masuk</a>
           <a class="btn outline" href="${akar.dataset.pulang}">Kembali ke Beranda</a>
         </div>
       `;
@@ -747,12 +789,17 @@
     const simpan = ada && (await kirim());
     berjalan = false;
 
+    const catatan =
+      simpan && akar.dataset.catatan
+        ? `<a class="btn outline" href="${akar.dataset.catatan}">Lihat catatan orang tua</a>`
+        : '';
+    const pesan = modeLatihan
+      ? 'Latihanmu sudah dicatat. Saatnya beristirahat.'
+      : 'Terima kasih sudah bermain. Saatnya beristirahat.';
     tampil(
       simpan ? 'Hore, <span class="gold-underline">selesai!</span>' : 'Sampai jumpa!',
-      simpan
-        ? 'Terima kasih sudah bermain.'
-        : 'Mainnya belum cukup untuk disimpan. Kamu boleh main lagi nanti.',
-      `<a class="btn" href="${akar.dataset.pulang}">Selesai</a>`
+      simpan ? pesan : 'Mainnya belum cukup untuk disimpan. Kamu boleh main lagi nanti.',
+      `<div class="pilihan"><a class="btn" href="${akar.dataset.pulang}">Selesai</a>${catatan}</div>`
     );
   };
 

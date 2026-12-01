@@ -43,7 +43,7 @@
     <div class="arrow" aria-hidden="true"><svg viewBox="0 0 112 16"><path d="M8 8H102M95 2l7 6-7 6" fill="none" stroke="#1f1f1f" stroke-width="1.5"/></svg></div>
     <div class="step">
       <div class="top"><div class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#saran"></use></svg></div><div><h3>Rekomendasi</h3><div class="who">Modul 2, orang tua dan guru</div></div></div>
-      <p>Catatan hasil skrining dan bantuan untuk memilih langkah berikutnya bersama orang tua dan guru.</p>
+      <p>Guru memilih saran, latihan, dan langkah berikutnya dari hasil skrining, lalu mengirimnya ke orang tua.</p>
       <a class="link" href="{% url 'cara_kerja' %}#catatan">Pelajari</a>
     </div>
   </div>
@@ -54,7 +54,7 @@
   <div class="show">
     <div role="tablist" aria-label="Fitur utama">
       <button role="tab" id="t0" aria-controls="p0" aria-selected="true"><b>Skrining</b><span>Anak menyelesaikan tugas lewat game di web, sementara computer vision membaca gerak dan perhatian lewat kamera. Satu game per layar, dikerjakan anak sendiri.</span></button>
-      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Rekomendasi</b><span>Lihat ringkasan hasil game, hasil computer vision, dan saran langkah berikutnya.</span></button>
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Rekomendasi</b><span>Guru mengirim saran, latihan, dan langkah berikutnya. Orang tua membacanya di halaman anak.</span></button>
       <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>Dashboard</b><span>Riwayat skrining dan rekomendasi terkumpul di satu tempat untuk orang tua dan guru.</span></button>
     </div>
     <div role="tabpanel" id="p0" aria-labelledby="t0">
@@ -65,14 +65,15 @@
       </div>
     </div>
     <div role="tabpanel" id="p1" aria-labelledby="t1" hidden>
-      <div class="result"><div class="split"><b>Perhatian</b><span class="muted">5 dari 6 tugas selesai</span></div><div class="bar"><i style="width:83%"></i></div></div>
-      <div class="result"><div class="split"><b>Kontrol impuls</b><span class="muted">3 dari 4 tugas selesai</span></div><div class="bar"><i style="width:75%"></i></div></div>
-      <div class="result"><div class="split"><b>Memori</b><span class="muted">4 dari 5 tugas selesai</span></div><div class="bar"><i style="width:80%"></i></div></div>
-      <div class="result"><div class="split"><b>Gerak tubuh</b><span class="muted">10 dari 12 segmen terbaca</span></div><div class="bar"><i style="width:83%"></i></div></div>
+      <div class="result"><div class="split"><b>Perhatian</b><span class="state perlu">Perlu perhatian</span></div></div>
+      <div class="result"><div class="split"><b>Fleksibilitas kognitif</b><span class="state sesuai">Sesuai usia</span></div></div>
+      <div class="result"><div class="split"><b>Langkah berikutnya</b><span class="muted">Bertemu guru di sekolah</span></div></div>
+      <div class="result"><div class="split"><b>Saran di rumah</b><span class="muted">Belajar sebentar, lalu istirahat sebentar.</span></div></div>
+      <div class="result"><div class="split"><b>Latihan Cari bintang</b><span class="muted">2 dari 3 kali</span></div><div class="bar"><i style="width:67%"></i></div></div>
     </div>
     <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
       <b>Contoh riwayat skrining</b>
-      <div class="ph bagan" style="height:280px"><svg viewBox="0 0 800 280" role="img" aria-label="Contoh riwayat tiga skrining untuk empat aspek" font-size="15" fill="#12323c"><text x="340" y="38" text-anchor="middle" fill="#48626c">Skrining 1</text><text x="500" y="38" text-anchor="middle" fill="#48626c">Skrining 2</text><text x="660" y="38" text-anchor="middle" fill="#48626c">Skrining 3</text><text x="60" y="89" font-weight="600">Perhatian</text><path d="M340 84H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="84" r="9" fill="#b4472f"/><circle cx="500" cy="84" r="9" fill="#b4472f"/><circle cx="660" cy="84" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><text x="60" y="135" font-weight="600">Kontrol impuls</text><path d="M340 130H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="130" r="9" fill="#b4472f"/><circle cx="500" cy="130" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="660" cy="130" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><text x="60" y="181" font-weight="600">Memori</text><path d="M340 176H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="176" r="9" fill="#b4472f"/><circle cx="500" cy="176" r="9" fill="#b4472f"/><circle cx="660" cy="176" r="9" fill="#b4472f"/><text x="60" y="227" font-weight="600">Gerak tubuh</text><path d="M340 222H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="222" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="500" cy="222" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="660" cy="222" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/></svg></div>
+      <div class="ph bagan" style="height:280px"><svg viewBox="0 0 800 280" role="img" aria-label="Contoh riwayat tiga skrining untuk lima aspek" font-size="15" fill="#12323c"><text x="340" y="38" text-anchor="middle" fill="#48626c">Skrining 1</text><text x="500" y="38" text-anchor="middle" fill="#48626c">Skrining 2</text><text x="660" y="38" text-anchor="middle" fill="#48626c">Skrining 3</text><text x="60" y="83" font-weight="600">Perhatian</text><path d="M340 78H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="78" r="9" fill="#b4472f"/><circle cx="500" cy="78" r="9" fill="#b4472f"/><circle cx="660" cy="78" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><text x="60" y="125" font-weight="600">Kontrol impuls</text><path d="M340 120H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="120" r="9" fill="#b4472f"/><circle cx="500" cy="120" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="660" cy="120" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><text x="60" y="167" font-weight="600">Fleksibilitas kognitif</text><path d="M340 162H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="162" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="500" cy="162" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="660" cy="162" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><text x="60" y="209" font-weight="600">Memori</text><path d="M340 204H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="204" r="9" fill="#b4472f"/><circle cx="500" cy="204" r="9" fill="#b4472f"/><circle cx="660" cy="204" r="9" fill="#b4472f"/><text x="60" y="251" font-weight="600">Gerak tubuh</text><path d="M340 246H660" stroke="#c9d8dd" stroke-width="2"/><circle cx="340" cy="246" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="500" cy="246" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/><circle cx="660" cy="246" r="9" fill="#fff" stroke="#3f6b3a" stroke-width="3"/></svg></div>
       <div class="split muted"><span>Titik penuh: perlu perhatian</span><span>Titik kosong: sesuai usia</span></div>
     </div>
   </div>

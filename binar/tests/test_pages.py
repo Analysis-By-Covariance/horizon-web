@@ -80,6 +80,12 @@ class DaftarTests(TestCase):
     def test_old_signup_page_goes_to_daftar(self):
         self.assertRedirects(self.client.get(reverse("account_signup")), reverse("daftar"))
 
+    def test_signed_in_user_goes_to_own_page(self):
+        for group, page in ROLE_PAGES.items():
+            with self.subTest(group):
+                self.client.force_login(make_user(page, group))
+                self.assertRedirects(self.client.get(reverse("daftar")), reverse(page))
+
 
 class RoleTests(TestCase):
     def login(self, name, **params):

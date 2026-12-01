@@ -1,12 +1,13 @@
 {% extends "layout.html" %}
 {% load static %}
-{% block head_title %}{% if demo %}Demo{% else %}Skrining{% endif %} - BINAR{% endblock %}
+{% block head_title %}{% if demo %}Demo{% elif latihan %}Latihan{% else %}Skrining{% endif %} - BINAR{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/skrining.css' %}">{% endblock %}
 {% block navbar %}{% endblock %}
 {% block kelas %}main-game{% endblock %}
 {% block body %}
-<div id="skrining" data-modul="{% static 'js/game/kamera.mjs' %}" data-csrf="{{ csrf_token }}" data-pulang="{% if demo %}{% url 'home' %}{% else %}{% url 'halaman_saya' %}{% endif %}"{% if demo %} data-demo{% else %} data-kirim="{{ kirim }}"{% if murid.izin_kamera %} data-kamera{% endif %}{% endif %}>
+<div id="skrining" data-modul="{% static 'js/game/kamera.mjs' %}" data-csrf="{{ csrf_token }}" data-pulang="{% if demo %}{% url 'home' %}{% else %}{% url 'halaman_saya' %}{% endif %}"{% if demo %} data-demo data-contoh="{% url 'contoh_hasil' %}"{% else %} data-kirim="{{ kirim }}"{% if latihan %} data-latihan="{{ latihan.game }}"{% elif murid.izin_kamera %} data-kamera{% endif %}{% if orang_tua %} data-catatan="{% url 'detail_anak' murid.pk %}"{% endif %}{% endif %}>
   <div class="atas"><span class="langkah" aria-live="polite"></span><button class="dengar" type="button">Dengarkan</button><button class="lewati" type="button" hidden>Lewati game ini</button><button class="berhenti" type="button" hidden>Berhenti</button></div>
+  <ol class="tahap" hidden></ol>
   <div class="layar"></div>
   <video muted playsinline hidden aria-label="Kamera"></video>
   <noscript><p>Nyalakan JavaScript untuk bermain.</p></noscript>

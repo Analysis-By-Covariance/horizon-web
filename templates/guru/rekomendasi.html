@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Rekomendasi {{ murid.nama }} - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Rekomendasi</h1>
+  <p class="lead">{{ murid.nama }}, skrining {{ skrining.selesai|date:"j F Y" }}. Orang tua: {{ murid.orang_tua }}.</p>
+  <form method="post" class="bagian">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+    <fieldset>
+      <legend><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#skrining"></use></svg></span>Langkah berikutnya</legend>
+      <div class="lebar">{% for r in form.langkah %}<label class="centang">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}{{ form.langkah.errors }}</div>
+      <label class="field">{{ form.tanggal.label }}{{ form.tanggal }}{{ form.tanggal.errors }}</label>
+    </fieldset>
+    <fieldset class="saran-pilih">
+      <legend><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#saran"></use></svg></span>Saran</legend>
+      {% for g in form.kelompok %}
+      <details class="lebar"{% if g.perlu %} open{% endif %}>
+        <summary><b>{{ g.nama }}</b>{% if g.perlu %}<span class="state perlu">Perlu perhatian</span>{% endif %}</summary>
+        <div class="dua-kolom">
+          <div><h3>Di kelas</h3>{% for c in g.kelas %}<label class="centang">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
+          <div><h3>Di rumah</h3>{% for c in g.rumah %}<label class="centang">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
+        </div>
+      </details>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="tiga">
+      <legend><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#main"></use></svg></span>Latihan untuk murid</legend>
+      {% for l in form.latihan %}<label class="field">{{ l.label }}{{ l }}{{ l.errors }}</label>{% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend><span class="ph"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/ikon.svg' %}#guru"></use></svg></span>Catatan</legend>
+      <label class="field lebar">{{ form.catatan.label }}{{ form.catatan }}{{ form.catatan.errors }}</label>
+    </fieldset>
+    <div class="tombol"><button class="btn" type="submit" name="kirim" value="1">{% if terkirim %}Perbarui dan kirim{% else %}Kirim ke orang tua{% endif %}</button>{% if not terkirim %}<button class="btn outline" type="submit">Simpan draf</button>{% endif %}</div>
+  </form>
+  <p class="have"><a class="link" href="{% url 'detail_murid' murid.pk %}?skrining={{ skrining.pk }}">Batal</a></p>
+</div>
+{% endblock %}

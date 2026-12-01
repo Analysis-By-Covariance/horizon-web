@@ -5,9 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import TemplateView
 
-from ..forms import (
-    PersetujuanForm,
-)
+from ..forms import PersetujuanForm
 from ..mixins import RoleRequiredMixin, SandiSendiriMixin
 from ..roles import ORANG_TUA
 from .umum import HasilMixin, murid_lengkap
@@ -36,6 +34,12 @@ class MuridOrangTuaMixin(RoleRequiredMixin):
 
 class DetailAnakView(HasilMixin, MuridOrangTuaMixin, TemplateView):
     tempat = "rumah"
+
+    def boleh_lihat(self, rekomendasi):
+        if rekomendasi.dikirim and not rekomendasi.dibaca:
+            rekomendasi.dibaca = timezone.now()
+            rekomendasi.save(update_fields=["dibaca"])
+        return rekomendasi.dikirim is not None
 
 
 class HapusHasilView(MuridOrangTuaMixin, TemplateView):

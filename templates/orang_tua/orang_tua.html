@@ -26,7 +26,7 @@
     <h2>Anak Anda</h2>
     <ul>
       {% for m in anak %}
-      <li><span class="ph huruf" aria-hidden="true">{{ m.nama|slice:":1"|upper }}</span><div><b>{{ m.nama }}</b>{% if m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Perjanjian</a><a class="link" href="{% url 'skrining' m.pk %}">Mulai skrining</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_anak' m.pk %}">Detail</a>{% endif %}</div></li>
+      <li><span class="ph huruf" aria-hidden="true">{{ m.nama|slice:":1"|upper }}</span><div><b>{{ m.nama }}</b>{% if m.ada_hasil %}{% if m.rekomendasi_terakhir.status == 'terkirim' %}<span class="state perlu">Rekomendasi baru dari guru</span>{% else %}<span class="state ready">Hasil tersedia</span>{% endif %}{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'perjanjian' m.pk %}">Perjanjian</a><a class="link" href="{% url 'skrining' m.pk %}">Mulai skrining</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_anak' m.pk %}">Detail</a>{% endif %}</div></li>
       {% empty %}
       <li class="none">Belum ada anak. Anak muncul setelah guru menambahkan dan perjanjian disetujui semua.</li>
       {% endfor %}

@@ -580,11 +580,11 @@ class AksesHalamanTests(TestCase):
 
     def test_lists_do_not_grow_queries(self):
         self.client.force_login(self.guru)
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(8):
             self.client.get(reverse("guru"))
         for i in range(4):
             murid(self.guru, self.ortu, f"anak{i}")
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(8):
             self.client.get(reverse("guru"))
 
     def test_no_dead_links_except_social_media(self):

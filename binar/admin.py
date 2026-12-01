@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from .models import GuruProfile, HasilAspek, HubunganGuru, Murid, SandiAwal, Skrining
+from .models import (
+    GuruProfile,
+    HasilAspek,
+    HubunganGuru,
+    Latihan,
+    Murid,
+    Rekomendasi,
+    SandiAwal,
+    Skrining,
+)
 
 
 @admin.register(GuruProfile)
@@ -49,3 +58,18 @@ class SandiAwalAdmin(admin.ModelAdmin):
 class HubunganGuruAdmin(admin.ModelAdmin):
     list_display = ("guru", "orang_tua")
     autocomplete_fields = ("guru", "orang_tua")
+
+
+class LatihanInline(admin.TabularInline):
+    model = Latihan
+    extra = 0
+
+
+@admin.register(Rekomendasi)
+class RekomendasiAdmin(admin.ModelAdmin):
+    list_display = ("skrining", "guru", "langkah", "dikirim", "dibaca")
+    readonly_fields = ("skrining", "guru", "saran", "dikirim", "dibaca")
+    inlines = (LatihanInline,)
+
+    def has_add_permission(self, request):
+        return False

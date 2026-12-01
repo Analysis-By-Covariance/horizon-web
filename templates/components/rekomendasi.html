@@ -1,0 +1,36 @@
+{% load static %}
+<div class="list rekomendasi" id="rekomendasi">
+  <h2>Rekomendasi guru</h2>
+  {% if rekomendasi %}
+  <div class="kartu">
+    <div class="kepala">
+      <div><span class="sub">Langkah berikutnya</span><b>{{ rekomendasi.get_langkah_display }}</b>{% if rekomendasi.tanggal %}<span class="sub">{{ rekomendasi.tanggal|date:"j F Y" }}</span>{% endif %}</div>
+      {% if tempat == 'rumah' %}
+      <div class="kirim"><span class="sub">Dari {{ nama_guru|default:rekomendasi.guru }}, {{ rekomendasi.dikirim|date:"j F Y" }}</span>{% if rekomendasi.langkah == 'ulang' and not contoh %}<a class="link" href="{% url 'skrining' murid.pk %}">Mulai skrining</a>{% endif %}</div>
+      {% else %}
+      <div class="kirim">{% if rekomendasi.status == 'draf' %}<span class="state wait">Draf, belum dikirim</span>{% elif rekomendasi.status == 'dibaca' %}<span class="state ready">Dibaca orang tua {{ rekomendasi.dibaca|date:"j F Y" }}</span>{% else %}<span class="state">Terkirim {{ rekomendasi.dikirim|date:"j F Y" }}</span>{% endif %}{% if not contoh %}<a class="link" href="{% url 'rekomendasi' murid.pk skrining.pk %}">Ubah</a>{% endif %}</div>
+      {% endif %}
+    </div>
+    {% if rekomendasi.catatan %}<div><h3>Catatan guru</h3><p class="catatan">{{ rekomendasi.catatan|linebreaksbr }}</p></div>{% endif %}
+    {% if saran_guru %}
+    <div class="saran-guru">
+      {% for judul, isi in saran_guru %}
+      <div><h3>{{ judul }}</h3>{% for aspek, kalimat in isi %}<p class="sub">{{ aspek }}</p><ul>{% for k in kalimat %}<li>{{ k }}</li>{% endfor %}</ul>{% endfor %}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if latihan %}
+    <div>
+      <h3>Latihan murid</h3>
+      {% for l in latihan %}
+      <div class="latihan-baris"><div><b>{{ l.get_game_display }}</b><span class="sub">{{ l.selesai }} dari {{ l.target }} kali{% if l.terakhir %}, terakhir {{ l.terakhir.tepat }} dari {{ l.terakhir.total }} tepat{% endif %}{% if not l.aktif %} (dihentikan){% endif %}</span></div><div class="kemajuan" aria-hidden="true"><i style="width:{% widthratio l.selesai l.target 100 %}%"></i></div>{% if tempat == 'rumah' and not contoh and l.aktif and not l.tuntas %}<a class="link" href="{% url 'latihan' l.pk %}">Mulai</a>{% endif %}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% elif tempat == 'kelas' %}
+  <div class="kartu"><div class="kepala"><div><b>Belum ada rekomendasi</b><span class="sub">Pilih saran, latihan, dan langkah berikutnya untuk orang tua.</span></div><a class="btn" href="{% url 'rekomendasi' murid.pk skrining.pk %}">Buat rekomendasi</a></div></div>
+  {% else %}
+  <ul><li class="none">Guru belum mengirim rekomendasi untuk skrining ini.</li></ul>
+  {% endif %}
+</div>

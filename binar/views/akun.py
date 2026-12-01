@@ -56,6 +56,9 @@ class DaftarGuruView(SignupView):
     form_class = DaftarGuruForm
     success_url = reverse_lazy("guru")
 
+    def get_authenticated_redirect_url(self):
+        return landing_url(self.request.user)
+
 
 class LengkapiGuruView(LoginRequiredMixin, FormView):
     template_name = "akun/lengkapi_guru.html"

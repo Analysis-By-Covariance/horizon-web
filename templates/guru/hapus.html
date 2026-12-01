@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block head_title %}Hapus - BINAR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/daftar.css' %}">{% endblock %}
+{% block navbar %}{% include "components/header_detail.html" %}{% endblock %}
+{% block kelas %}form{% endblock %}
+{% block body %}
+<div class="wrap">
+  <h1>Hapus {{ nama }}?</h1>
+  <p class="lead">{{ pesan }} Ini tidak bisa dikembalikan.</p>
+  <form class="social" method="post">{% csrf_token %}<button class="btn" type="submit">Ya, hapus</button></form>
+  <p class="have"><a class="link" href="{{ batal }}">Batal</a></p>
+</div>
+{% endblock %}

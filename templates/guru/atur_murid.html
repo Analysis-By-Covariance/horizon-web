@@ -19,6 +19,12 @@
     </ul>
   </div>
   <div class="list">
+    <h2>Data</h2>
+    <ul>
+      <li><div><b>{{ murid.nama }}</b><span class="sub">Lahir {{ murid.tanggal_lahir|date:"j F Y" }}, Kelas {{ murid.kelas }}</span></div><div class="do"><a class="link" href="{% url 'ubah_murid' murid.pk %}">Ubah</a><a class="link" href="{% url 'hapus_murid' murid.pk %}">Hapus</a></div></li>
+    </ul>
+  </div>
+  <div class="list">
     <h2>Perjanjian</h2>
     <ul>
       <li><div><b>Guru</b><span class="state ready">Disetujui</span></div><div class="do"><a class="link" href="{% url 'perjanjian' murid.pk %}">Lihat</a></div></li>

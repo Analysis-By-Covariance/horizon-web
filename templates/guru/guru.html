@@ -16,7 +16,7 @@
     <h2>Daftar Murid</h2>
     <ul>
       {% for m in daftar %}
-      <li><span class="ph huruf" aria-hidden="true">{{ m.nama|slice:":1"|upper }}</span><div><b>{{ m.nama }}</b>{% if not m.disetujui %}<span class="state wait">Menunggu perjanjian</span>{% elif m.ada_hasil %}<span class="state ready">Hasil tersedia</span>{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'atur_murid' m.pk %}">Atur</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_murid' m.pk %}">Detail</a>{% endif %}</div></li>
+      <li><span class="ph huruf" aria-hidden="true">{{ m.nama|slice:":1"|upper }}</span><div><b>{{ m.nama }}</b>{% if not m.disetujui %}<span class="state wait">Menunggu perjanjian</span>{% elif m.ada_hasil %}{% with r=m.rekomendasi_terakhir.status %}{% if r == 'dibaca' %}<span class="state ready">Rekomendasi dibaca orang tua</span>{% elif r == 'terkirim' %}<span class="state ready">Rekomendasi terkirim</span>{% else %}<span class="state ready">Hasil tersedia</span><span class="sub">Belum ada rekomendasi</span>{% endif %}{% endwith %}{% else %}<span class="state">Belum skrining</span>{% endif %}</div><div class="do"><a class="link" href="{% url 'atur_murid' m.pk %}">Atur</a>{% if m.ada_hasil %}<a class="link" href="{% url 'detail_murid' m.pk %}">Detail</a>{% endif %}</div></li>
       {% empty %}
       <li class="none">Belum ada murid. Murid bisa ditambahkan setelah ada orang tua.</li>
       {% endfor %}
@@ -29,7 +29,7 @@
       <li><span class="ph huruf" aria-hidden="true">{{ m.orang_tua.display_name|default:m.orang_tua.username|slice:":1"|upper }}</span><div><b>{{ m.orang_tua }}</b><span class="sub">Orang tua {{ m.nama }}</span>{% if m.disetujui %}<span class="state ready">Perjanjian disetujui</span>{% else %}<span class="state wait">Menunggu perjanjian</span>{% endif %}</div>{% if m.disetujui %}<div class="do"><a class="link" href="{% url 'detail_orang_tua' m.pk %}">Detail</a></div>{% endif %}</li>
       {% endfor %}
       {% for o in tanpa_murid %}
-      <li><span class="ph huruf" aria-hidden="true">{{ o.display_name|default:o.username|slice:":1"|upper }}</span><div><b>{{ o }}</b><span class="sub">{{ o.email }}</span><span class="state">Belum ada murid</span></div><div class="do">{% if o.sandi_awal.guru_id == user.pk %}<form method="post" action="{% url 'sandi_orang_tua' o.pk %}">{% csrf_token %}<button class="aslink">Buat kata sandi baru</button></form>{% endif %}<a class="link" href="{% url 'tambah_murid' %}?orang_tua={{ o.pk }}">Tambah murid</a></div></li>
+      <li><span class="ph huruf" aria-hidden="true">{{ o.display_name|default:o.username|slice:":1"|upper }}</span><div><b>{{ o }}</b><span class="sub">{{ o.email }}</span><span class="state">Belum ada murid</span></div><div class="do">{% if o.sandi_awal.guru_id == user.pk %}<form method="post" action="{% url 'sandi_orang_tua' o.pk %}">{% csrf_token %}<button class="aslink">Buat kata sandi baru</button></form>{% endif %}<a class="link" href="{% url 'hapus_orang_tua' o.pk %}">Hapus</a><a class="link" href="{% url 'tambah_murid' %}?orang_tua={{ o.pk }}">Tambah murid</a></div></li>
       {% endfor %}
       {% if not daftar and not tanpa_murid %}<li class="none">Belum ada orang tua. Tambahkan orang tua untuk mulai.</li>{% endif %}
     </ul>
