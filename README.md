@@ -4,7 +4,6 @@ BINAR adalah website skrining awal dan rekomendasi untuk anak ADHD usia SD. Anak
 
 Website: https://binar-id.vercel.app
 
-![Adegan dari video BINAR](static/img/video-demo.webp)
 
 BINAR bukan alat diagnosis. Diagnosis ADHD hanya bisa diberikan oleh psikolog atau dokter.
 
