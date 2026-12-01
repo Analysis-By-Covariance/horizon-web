@@ -1,19 +1,18 @@
 # BINAR
-
-BINAR adalah website skrining awal dan rekomendasi untuk anak ADHD usia SD. Anak bermain game singkat, lalu guru dan orang tua melihat catatan hasilnya dan menentukan langkah berikutnya bersama.
-
+BINAR adalah website skrining awal dan rekomendasi untuk anak ADHD usia SD. Anak bermain game singkat, lalu guru dan orang tua melihat catatan hasilnya dan menentukan langkah berikutnya bersama. BINAR bukan alat diagnosis. Diagnosis ADHD hanya bisa diberikan oleh psikolog atau dokter.
 Website: https://binar-id.vercel.app
+Repo Github: https://github.com/Analysis-By-Covariance/horizon-web
 
-
-BINAR bukan alat diagnosis. Diagnosis ADHD hanya bisa diberikan oleh psikolog atau dokter.
 
 ## Latar Belakang
+Baca paper & ppt untuk analisis lebih lanjut: 
+https://drive.google.com/drive/folders/1pVolmtB3xIoSa-XcP1cvSSxQF6y57kSD?usp=sharing
 
 Anak dengan ADHD sering terlambat dikenali, padahal pendampingan di kelas dan di rumah bisa dimulai lebih awal. Beberapa penelitian di Indonesia menunjukkan masalah ini:
 
-- 8,09% dari 173 anak usia 6-12 tahun yang diperiksa psikolog di Yogyakarta dan Sleman didiagnosis ADHD ([Wimbarti & Kusrohmaniah, 2023](https://doi.org/10.12928/jehcp.v1i1.26044)).
-- 8% dari 75 siswa SD negeri di Padang Timur terjaring ADHD lewat kuesioner orang tua dan guru ([Novriana et al., 2014](https://doi.org/10.25077/jka.v3i2.52)).
-- 55,2% dari 96 guru SD inklusif di Jakarta masih berpengetahuan rendah tentang ADHD ([Rizka et al., 2021](https://publikasi.mercubuana.ac.id/index.php/merpsy/article/view/17445)).
+- 8,09% dari 173 anak usia 6-12 tahun yang diperiksa psikolog di Yogyakarta dan Sleman didiagnosis ADHD [Wimbarti & Kusrohmaniah, 2023]
+- 8% dari 75 siswa SD negeri di Padang Timur terjaring ADHD lewat kuesioner orang tua dan guru [Novriana et al., 2014]
+- 55,2% dari 96 guru SD inklusif di Jakarta masih berpengetahuan rendah tentang ADHD [Rizka et al., 2021]
 
 Ada dua hal yang membuat pendidikan anak ADHD belum inklusif. Di sekolah, guru memegang banyak murid sehingga tidak punya data khusus tentang anak ADHD. Di rumah, skrining terasa mahal dan harus ke psikolog, sehingga tanda ADHD baru disadari belakangan.
 
