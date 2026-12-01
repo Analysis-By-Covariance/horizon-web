@@ -299,6 +299,7 @@ class ContohTests(TestCase):
             resp = self.client.get(reverse("contoh_hasil"), {"sebagai": sebagai})
             self.assertContains(resp, teks)
             self.assertContains(resp, "Perkembangan")
+            self.assertContains(resp, "12 dari 15 gambar jebakan ditahan")
             self.assertNotContains(resp, "mailto:")
         self.assertContains(self.client.get(reverse("demo")), reverse("contoh_hasil"))
 

@@ -207,7 +207,12 @@ def _impuls(trial, usia):
         **dasar,
         "status": S.PERLU if perlu else S.SESUAI,
         "penjelasan": kalimat,
-        "metrik": {"salah_tekan": round(salah, 3), "kena": round(kena, 3)},
+        "metrik": {
+            "salah_tekan": round(salah, 3),
+            "kena": round(kena, 3),
+            "ditahan": sum(w is None for w in tahan),
+            "jebakan": len(tahan),
+        },
     }
 
 

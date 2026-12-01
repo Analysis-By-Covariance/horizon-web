@@ -311,6 +311,12 @@ body.main-game, body.main-game #skrining, body.main-game #skrining button, body.
   body, main { background:#fff !important; }
   .list ul, .aspects, .summary, .kartu, .tabel { box-shadow:none; border:1px solid var(--line); }
   .kartu .link, .kartu .btn, .pilih-tampilan { display:none; }
+  .list { break-inside:auto; }
+  .list h2 { break-after:avoid; }
+  .aspects details, .kartu > div, .tabel tr { break-inside:avoid; }
+  .saran-guru ul { border:0; }
+  .tabel { overflow:visible; }
+  .tabel th, .tabel td { padding:10px 14px; font-size:13px; white-space:normal; }
 }
 
 .wrap, #messages, .list, .page-head .demo, .camera .ph, .faq, .pasal { max-width:calc(100% - 48px); }
