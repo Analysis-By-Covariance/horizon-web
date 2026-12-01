@@ -1,4 +1,5 @@
 from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -40,6 +41,13 @@ class TambahAkunView(RoleRequiredMixin, FormView):
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "guru": self.request.user}
 
+    def form_valid(self, form):
+        try:
+            return self.simpan(form)
+        except IntegrityError:
+            form.add_error("email", "Email ini sudah dipakai akun lain.")
+            return self.form_invalid(form)
+
     def selesai(self, **akun):
         self.request.session["akun_baru"] = akun
         return redirect("akun_baru")
@@ -49,7 +57,7 @@ class TambahOrangTuaView(TambahAkunView):
     template_name = "guru/tambah_orang_tua.html"
     form_class = TambahOrangTuaForm
 
-    def form_valid(self, form):
+    def simpan(self, form):
         orang_tua, baru = layanan.tambah_orang_tua(
             self.request.user, form.cleaned_data, form.pemilik
         )
@@ -73,7 +81,7 @@ class TambahMuridView(TambahAkunView):
     def get_initial(self):
         return {"orang_tua": self.request.GET.get("orang_tua")}
 
-    def form_valid(self, form):
+    def simpan(self, form):
         murid = layanan.tambah_murid(self.request.user, form.cleaned_data)
         return self.selesai(
             jenis="murid", nama=murid.nama, login=murid.login, wali=str(murid.orang_tua)

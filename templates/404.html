@@ -2,5 +2,5 @@
 {% block head_title %}Tidak ditemukan - BINAR{% endblock %}
 {% block content %}
 <h1>Halaman tidak ditemukan</h1>
-<p><a class="link" href="{% url 'halaman_saya' %}">Kembali</a></p>
+<p><a class="link" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}">Kembali</a></p>
 {% endblock %}
