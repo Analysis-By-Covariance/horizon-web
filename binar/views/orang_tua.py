@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import TemplateView
 
+from .. import layanan
 from ..forms import PersetujuanForm
 from ..mixins import RoleRequiredMixin, SandiSendiriMixin
 from ..roles import ORANG_TUA
@@ -20,7 +21,7 @@ class OrangTuaView(RoleRequiredMixin, TemplateView):
         return super().get_context_data(
             anak=[m for m in daftar if m.disetujui],
             menunggu=[m for m in daftar if not m.disetujui],
-            email_guru=",".join(sorted({m.guru.email for m in daftar})),
+            email_guru=",".join(g.email for g in layanan.guru_orang_tua(self.request.user)),
             **kwargs,
         )
 
@@ -58,11 +59,12 @@ class ProfilGuruView(RoleRequiredMixin, TemplateView):
     role = ORANG_TUA
 
     def get_context_data(self, **kwargs):
-        guru = {}
-        for m in murid_lengkap().filter(orang_tua=self.request.user).select_related("guru__guru_profile"):
-            guru.setdefault(m.guru, []).append(m.nama)
+        anak = {}
+        for m in self.request.user.murid_orang_tua.all():
+            anak.setdefault(m.guru_id, []).append(m.nama)
+        guru = layanan.guru_orang_tua(self.request.user)
         return super().get_context_data(
-            guru=[(g, getattr(g, "guru_profile", None), nama) for g, nama in guru.items()], **kwargs
+            guru=[(g, getattr(g, "guru_profile", None), anak.get(g.pk)) for g in guru], **kwargs
         )
 
 

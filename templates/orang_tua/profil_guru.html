@@ -14,7 +14,7 @@
     <ul>
       <li><b>Sekolah</b><div><p>{{ profil.sekolah|default:"Belum diisi" }}</p></div></li>
       <li><b>Email</b><div><p><a class="link" href="mailto:{{ g.email }}">{{ g.email }}</a></p></div></li>
-      <li><b>Guru dari</b><div><p>{{ anak|join:", " }}</p></div></li>
+      <li><b>Guru dari</b><div><p>{% if anak %}{{ anak|join:", " }}{% else %}Belum ada murid{% endif %}</p></div></li>
     </ul>
   </div>
   {% empty %}

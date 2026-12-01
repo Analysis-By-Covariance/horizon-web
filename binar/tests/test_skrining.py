@@ -11,7 +11,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from binar.models import HasilAspek, Murid, Skrining
+from binar.models import HasilAspek, HubunganGuru, Murid, Skrining
 from binar.roles import GURU, MURID, ORANG_TUA
 from binar.skrining import penilaian, saran
 
@@ -577,6 +577,20 @@ class AksesHalamanTests(TestCase):
         self.client.force_login(self.m.user)
         self.assertContains(self.client.get(reverse("murid")), reverse("skrining", args=[self.m.pk]))
         self.assertNotContains(self.client.get(reverse("profile")), "murid.invalid")
+
+    def test_teacher_profile_shows_before_child_is_added(self):
+        ortu = user("baru", ORANG_TUA)
+        self.client.force_login(ortu)
+        self.assertContains(self.client.get(reverse("profil_guru")), "Belum ada guru yang terhubung")
+        HubunganGuru.objects.create(guru=self.guru, orang_tua=ortu)
+        resp = self.client.get(reverse("profil_guru"))
+        self.assertContains(resp, "mailto:guru@example.com")
+        self.assertContains(resp, "Belum ada murid")
+        self.assertContains(self.client.get(reverse("orang_tua")), "mailto:guru@example.com")
+        murid(self.guru, ortu, "dina")
+        resp = self.client.get(reverse("profil_guru"))
+        self.assertContains(resp, "mailto:guru@example.com", count=1)
+        self.assertContains(resp, "Dina")
 
     def test_lists_do_not_grow_queries(self):
         self.client.force_login(self.guru)
