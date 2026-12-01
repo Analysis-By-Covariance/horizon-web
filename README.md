@@ -10,11 +10,11 @@ BINAR bukan alat diagnosis. Diagnosis ADHD hanya bisa diberikan oleh psikolog at
 
 ## Latar Belakang
 
-Anak dengan ADHD sering terlambat dikenali, padahal pendampingan di kelas dan di rumah bisa dimulai lebih awal. Beberapa penelitian menunjukkan masalah ini:
+Anak dengan ADHD sering terlambat dikenali, padahal pendampingan di kelas dan di rumah bisa dimulai lebih awal. Beberapa penelitian di Indonesia menunjukkan masalah ini:
 
-- 7,6% anak usia 3-12 tahun di dunia diperkirakan mengalami ADHD ([Salari et al., 2023](https://doi.org/10.1186/s13052-023-01456-1)).
 - 8,09% dari 173 anak usia 6-12 tahun yang diperiksa psikolog di Yogyakarta dan Sleman didiagnosis ADHD ([Wimbarti & Kusrohmaniah, 2023](https://doi.org/10.12928/jehcp.v1i1.26044)).
-- Di Australia, rata-rata ada jeda 3,49 tahun dari kekhawatiran awal hingga diagnosis ADHD ([Knott et al., 2024](https://doi.org/10.1177/00048674231206997)).
+- 8% dari 75 siswa SD negeri di Padang Timur terjaring ADHD lewat kuesioner orang tua dan guru ([Novriana et al., 2014](https://doi.org/10.25077/jka.v3i2.52)).
+- 55,2% dari 96 guru SD inklusif di Jakarta masih berpengetahuan rendah tentang ADHD ([Rizka et al., 2021](https://publikasi.mercubuana.ac.id/index.php/merpsy/article/view/17445)).
 
 Ada dua hal yang membuat pendidikan anak ADHD belum inklusif. Di sekolah, guru memegang banyak murid sehingga tidak punya data khusus tentang anak ADHD. Di rumah, skrining terasa mahal dan harus ke psikolog, sehingga tanda ADHD baru disadari belakangan.
 
