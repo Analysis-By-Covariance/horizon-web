@@ -1,3 +1,4 @@
+<img width="125" height="137" alt="image" src="https://github.com/user-attachments/assets/966a0a5f-a29e-492d-9501-e6818bf8b8cd" />
 Proyek Ini Dibuat Oleh Mahasiswa Universitas Indonesia:
 1. Anindya Raihani Hasan
 2. Jehezkiel Jefferson I Latupeirissa
