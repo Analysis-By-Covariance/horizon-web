@@ -1,3 +1,8 @@
+Proyek Ini Dibuat Oleh Mahasiswa Universitas Indonesia:
+1. Anindya Raihani Hasan
+2. Jehezkiel Jefferson I Latupeirissa
+3. Vincent Leow Vintizei
+
 # BINAR
 BINAR adalah website skrining awal dan rekomendasi untuk anak ADHD usia SD. Anak bermain game singkat, lalu guru dan orang tua melihat catatan hasilnya dan menentukan langkah berikutnya bersama. BINAR bukan alat diagnosis. Diagnosis ADHD hanya bisa diberikan oleh psikolog atau dokter.
 Website: https://binar-id.vercel.app
