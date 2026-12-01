@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
-{% block head_title %}Tidak ada akses{% endblock %}
+{% block head_title %}Tidak ada akses - BINAR{% endblock %}
 {% block content %}
-  <h1>Halaman ini tidak bisa dibuka</h1>
-  <p>Akun Anda tidak punya akses ke halaman ini.</p>
+<h1>Halaman ini tidak bisa dibuka</h1>
+<p>Akun Anda tidak punya akses ke halaman ini.</p>
+<p><a class="link" href="{% if user.is_authenticated %}{% url 'halaman_saya' %}{% else %}{% url 'home' %}{% endif %}">Kembali</a></p>
 {% endblock %}

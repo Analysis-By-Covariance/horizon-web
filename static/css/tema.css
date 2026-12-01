@@ -322,6 +322,13 @@ body.main-game, body.main-game #skrining, body.main-game #skrining button, body.
 .wrap, #messages, .list, .page-head .demo, .camera .ph, .faq, .pasal { max-width:calc(100% - 48px); }
 .wrap .list, .wrap .camera .ph, .wrap .page-head .demo, .wrap.faq .faq { max-width:100%; }
 body { min-width:0; }
+main { overflow-wrap:break-word; }
+main h1, .lead, .list h2, .kartu, .summary, .akun dd, .butir, .name, .profile { overflow-wrap:anywhere; }
+.list li > div:not(.do) { min-width:0; overflow-wrap:anywhere; }
+.list .do { flex:none; }
+.kartu .kepala > * { min-width:0; }
+.kartu .kirim { flex:0 1 auto; }
+.page form:not(:has(button)) { display:none; }
 main, .aplikasi .hero { grid-template-columns:minmax(0, 1fr); }
 @media (max-width:1168px) {
   .landing .hero { grid-template-columns:24px minmax(0, 440fr) minmax(0, 680fr) 24px; }
@@ -394,7 +401,7 @@ main, .aplikasi .hero { grid-template-columns:minmax(0, 1fr); }
   .list { margin-top:48px; }
   .list li, .aspects summary, .kartu > div { padding:18px 20px; }
   .list li > div:not(.do) { flex:1; min-width:0; overflow-wrap:anywhere; }
-  .list .do { width:100%; margin-left:0; gap:10px 24px; flex-wrap:wrap; }
+  .list .do { flex:auto; width:100%; margin-left:0; gap:10px 24px; flex-wrap:wrap; }
   .aspects p { padding:0 20px 20px; }
   .info { margin-left:0; grid-template-columns:1fr 1fr; gap:12px 20px; }
   .tips li { display:block; }
@@ -434,4 +441,33 @@ main, .aplikasi .hero { grid-template-columns:minmax(0, 1fr); }
   .main-game #skrining .langkah { width:100%; }
   .main-game #skrining video { width:84px; height:auto; }
   .pilihan { flex-wrap:wrap; justify-content:center; }
+}
+@media (max-width:340px) {
+  .main-game #skrining .atas { gap:6px; }
+  .main-game #skrining .atas button { padding:8px; font-size:12px; }
+  .tahap li { padding:5px 6px; font-size:11px; }
+}
+@media (max-height:520px) {
+  .main-game #skrining .atas { min-height:0; padding:8px 20px; }
+  .main-game #skrining .langkah { width:auto; }
+  .tahap { display:none; }
+  .main-game #skrining .layar { padding:4px 20px 10px; }
+  .main-game #skrining .layar h1 { margin-bottom:6px; font-size:26px; }
+  .main-game #skrining .layar > p, .main-game .sub-teks { margin-bottom:12px; }
+  .main-game #skrining .layar > .petunjuk { min-height:0; margin-bottom:8px; }
+  .main-game .contoh { margin:0 0 12px; }
+  .main-game .bentuk, .main-game .shape-circle, .main-game .shape-square { width:66px; height:66px; }
+  .main-game .papan { height:112px; margin-bottom:10px; }
+  .main-game .tekan { padding:9px 24px; }
+  .maju { margin-top:12px; }
+  .sort-bins { gap:14px; margin-bottom:8px; }
+  .sort-bin { height:56px; }
+  .petak { gap:8px; max-width:min(320px, calc(100vh - 112px)); margin-top:0; }
+  .main-game .petak button { border-radius:16px; }
+  .daftar-game { flex-direction:row; width:auto; max-width:none; margin-top:4px; }
+  .daftar-game li { min-width:0; padding:8px 14px; font-size:14px; }
+  .daftar-game li::before { width:26px; margin:0 auto 2px; line-height:26px; }
+  .siap { margin:12px 0 10px; }
+  .main-game #skrining video { width:96px; height:72px; }
+  .main-game #skrining video.besar { max-height:30vh; margin-bottom:10px; }
 }

@@ -694,7 +694,11 @@
 
   const tutupKamera = () => {
     if (!kamera) return;
-    data.kamera = kamera.tutup();
+    try {
+      data.kamera = kamera.tutup();
+    } catch (e) {
+      console.error(e);
+    }
     kamera = null;
     video.hidden = true;
   };
@@ -714,16 +718,26 @@
           body: JSON.stringify(data),
           redirect: 'manual',
         });
-        if (jawab.ok) return true;
-        if (jawab.status === 400) return false;
+        if (jawab.ok) return 'simpan';
+        if ([400, 404, 413].includes(jawab.status)) return 'kurang';
         if (jawab.type === 'opaqueredirect' || jawab.status === 403) {
           gagal = 'Waktunya habis. Masuk lagi di tab lain, lalu coba lagi.';
         }
       } catch {
         // Jaringan terputus, ulangi prompt
       }
-      const tombol = tampil('Belum tersimpan.', gagal, '', 'Coba lagi');
-      await new Promise((r) => tombol.addEventListener('click', r, { once: true }));
+      const isi = `
+        <div class="pilihan">
+          <button class="btn utama" type="button">Coba lagi</button>
+          <button class="btn outline keluar" type="button">Keluar</button>
+        </div>
+      `;
+      tampil('Belum tersimpan.', gagal, isi);
+      const lagi = await new Promise((r) => {
+        layar.querySelector('.utama').onclick = () => r(true);
+        layar.querySelector('.keluar').onclick = () => r(false);
+      });
+      if (!lagi) return 'batal';
     }
   };
 
@@ -769,7 +783,6 @@
 
     if (demo) {
       berjalan = false;
-      const tujuanMasuk = akar.dataset.masuk || '/accounts/login/';
       layar.innerHTML = `
         <h1 tabindex="-1">Demo <span class="gold-underline">selesai!</span></h1>
         <p class="sub-teks">
@@ -777,7 +790,7 @@
         </p>
         <div class="pilihan">
           <a class="btn utama" href="${akar.dataset.contoh}">Lihat contoh hasil</a>
-          <a class="btn outline" href="${tujuanMasuk}">Masuk</a>
+          <a class="btn outline" href="${akar.dataset.masuk}">Masuk</a>
           <a class="btn outline" href="${akar.dataset.pulang}">Kembali ke Beranda</a>
         </div>
       `;
@@ -786,7 +799,8 @@
     }
 
     const ada = Object.values(data.game).some((g) => g.trial.length > 0);
-    const simpan = ada && (await kirim());
+    const hasil = ada ? await kirim() : 'kurang';
+    const simpan = hasil === 'simpan';
     berjalan = false;
 
     const catatan =
@@ -798,7 +812,9 @@
       : 'Terima kasih sudah bermain. Saatnya beristirahat.';
     tampil(
       simpan ? 'Hore, <span class="gold-underline">selesai!</span>' : 'Sampai jumpa!',
-      simpan ? pesan : 'Mainnya belum cukup untuk disimpan. Kamu boleh main lagi nanti.',
+      simpan
+        ? pesan
+        : `Mainnya ${hasil === 'batal' ? 'tidak' : 'belum cukup untuk'} disimpan. Kamu boleh main lagi nanti.`,
       `<div class="pilihan"><a class="btn" href="${akar.dataset.pulang}">Selesai</a>${catatan}</div>`
     );
   };

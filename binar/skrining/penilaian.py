@@ -22,6 +22,7 @@ BATAS = {
 MIN_TRIAL_G1 = 24
 MIN_TRIAL_G2 = 16
 MAKS_TRIAL = 200
+MAKS_DURASI = 7200
 MIN_DETIK_KAMERA = 30
 MIN_WAJAH = 60
 MIN_WAKTU = 150
@@ -99,7 +100,7 @@ def baca(data):
                 waktu = None if waktu is None else _bulat(waktu, 10000)
                 trial.append((t["target"], waktu, _bulat(t.get("tekan", int(waktu is not None)), 1000)))
 
-        hasil["game"][aspek] = (trial, _bulat(isi.get("durasi", 0), 7200))
+        hasil["game"][aspek] = (trial, min(_bulat(isi.get("durasi", 0), 10**9), MAKS_DURASI))
 
     hasil["bantuan"][A.IMPULS] = _bulat(bantuan.get(A.IMPULS, 0), 1000)
 

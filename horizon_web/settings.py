@@ -116,7 +116,7 @@ AUTH_PASSWORD_VALIDATORS = [
 SITE_ID = 1
 
 LOGIN_URL = "account_login"
-LOGIN_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "halaman_saya"
 
 
 # django-allauth
@@ -134,7 +134,9 @@ ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
 # No email verification in v1. Switch to "mandatory" once a real mail backend
 # is configured, and only then consider SOCIALACCOUNT_EMAIL_AUTHENTICATION.
 ACCOUNT_EMAIL_VERIFICATION = "none"
-# allauth's built-in rate limits (login failures, signup, reset) stay at defaults.
+# allauth's built-in rate limits (signup, reset) stay at defaults. Login limits per
+# IP are higher because one class usually shares one school connection.
+ACCOUNT_RATE_LIMITS = {"login": "100/m/ip", "login_failed": "50/m/ip,5/300s/key"}
 
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_LOGIN_ON_GET = False
